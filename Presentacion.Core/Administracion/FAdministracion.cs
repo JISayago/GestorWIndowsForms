@@ -25,20 +25,26 @@ namespace Presentacion.Core.Administracion
     public partial class FAdministracion : FBase.FBase
     {
         private readonly long _logeadoId;
-        private FConfiguracion _vistaConfiguracion;
 
+        // Formularios que se alojarán dentro de las pestañas.
+        private FConfiguracion? _vistaConfiguracion;
+        private FEstadisticas? _vistaEstadisticas;
 
-        private FConfiguracion? _formularioConfiguracion;
-
-      
-
+        // Navegación de administración.
+        private TabControl? _tabAdministracion;
+        private TabPage? _tabPaginaConfiguracion;
+        private TabPage? _tabPaginaEstadisticas;
+        private Panel? _pnlHostFormularioConfiguracion;
 
         public FAdministracion(long logeadoId)
         {
             InitializeComponent();
-            DibujarBotones();
 
             _logeadoId = logeadoId;
+
+            ConfigurarDistribucionPrincipal();
+
+            DibujarBotones();
 
             // Ventana maximizada, sin bordes ni botones de cierre.
             FormBorderStyle = FormBorderStyle.None;
@@ -47,19 +53,249 @@ namespace Presentacion.Core.Administracion
             MinimizeBox = false;
             ControlBox = false;
         }
+        private void ConfigurarDistribucionPrincipal()
+        {
+            tlpContenidoPrincipal.SuspendLayout();
 
+            try
+            {
+                // Quitamos temporalmente el panel lateral del contenedor principal.
+                // Lo volveremos a incorporar dentro de la pestaña Configuración.
+                tlpContenidoPrincipal.Controls.Remove(pnlDatosNegocio);
+
+                // El panel principal ahora ocupa todo el ancho.
+                tlpContenidoPrincipal.ColumnCount = 1;
+                tlpContenidoPrincipal.ColumnStyles.Clear();
+
+                tlpContenidoPrincipal.ColumnStyles.Add(
+                    new ColumnStyle(SizeType.Percent, 100F));
+
+                pnlConfiguracion.Dock = DockStyle.Fill;
+                pnlConfiguracion.Margin = Padding.Empty;
+
+                tlpContenidoPrincipal.SetCellPosition(
+                    pnlConfiguracion,
+                    new TableLayoutPanelCellPosition(0, 0));
+            }
+            finally
+            {
+                tlpContenidoPrincipal.ResumeLayout(true);
+            }
+        }
         private void FAdministracion_Load(object sender, EventArgs e)
         {
-            IntegrarConfiguracion();
+            InicializarPestanas();
+        }
+        private void InicializarPestanas()
+        {
+            if (_tabAdministracion != null)
+                return;
+
+            _tabPaginaConfiguracion = new TabPage("CONFIGURACIÓN")
+            {
+                BackColor = TemaSistema.Fondo,
+                Padding = Padding.Empty
+            };
+
+            _tabPaginaEstadisticas = new TabPage("ESTADÍSTICAS")
+            {
+                BackColor = TemaSistema.Fondo,
+                Padding = Padding.Empty
+            };
+
+            _tabAdministracion = new TabControl
+            {
+                Dock = DockStyle.Fill,
+                Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold),
+                SizeMode = TabSizeMode.Fixed,
+                DrawMode = TabDrawMode.OwnerDrawFixed,
+                ItemSize = new Size(170, 38),
+                Padding = new Point(12, 6)
+            };
+
+            _tabAdministracion.DrawItem += TabAdministracion_DrawItem;
+
+            _tabAdministracion.TabPages.Add(_tabPaginaConfiguracion);
+            _tabAdministracion.TabPages.Add(_tabPaginaEstadisticas);
+
+            _tabAdministracion.SelectedIndexChanged +=
+                TabAdministracion_SelectedIndexChanged;
+
+            // -------------------------------------------------
+            // DISTRIBUCIÓN DE LA PESTAÑA CONFIGURACIÓN
+            // -------------------------------------------------
+
+            var tlpConfiguracion = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 2,
+                RowCount = 1,
+                Margin = Padding.Empty,
+                Padding = Padding.Empty,
+                BackColor = TemaSistema.Fondo
+            };
+
+            tlpConfiguracion.ColumnStyles.Add(
+                new ColumnStyle(SizeType.Percent, 73F));
+
+            tlpConfiguracion.ColumnStyles.Add(
+                new ColumnStyle(SizeType.Percent, 27F));
+
+            tlpConfiguracion.RowStyles.Add(
+                new RowStyle(SizeType.Percent, 100F));
+
+            // Contenedor izquierdo de FConfiguracion.
+            _pnlHostFormularioConfiguracion = new Panel
+            {
+                Dock = DockStyle.Fill,
+                BackColor = Color.White,
+                BorderStyle = BorderStyle.FixedSingle,
+                Padding = new Padding(18),
+                Margin = new Padding(0, 0, 18, 0)
+            };
+
+            // Recuperamos el panel original de datos del negocio.
+            pnlDatosNegocio.Dock = DockStyle.Fill;
+            pnlDatosNegocio.Margin = new Padding(8, 0, 0, 0);
+
+            tlpConfiguracion.Controls.Add(
+                _pnlHostFormularioConfiguracion, 0, 0);
+
+            tlpConfiguracion.Controls.Add(
+                pnlDatosNegocio, 1, 0);
+
+            _tabPaginaConfiguracion.Controls.Add(tlpConfiguracion);
+
+            // -------------------------------------------------
+            // PESTAÑA ESTADÍSTICAS
+            // -------------------------------------------------
+            // No agregamos el panel de datos del negocio.
+            // FEstadisticas ocupará todo el espacio disponible.
+
+            // Incorporamos el TabControl al panel principal.
+            pnlConfiguracion.Controls.Clear();
+            pnlConfiguracion.Padding = Padding.Empty;
+            pnlConfiguracion.Controls.Add(_tabAdministracion);
+
+            _tabAdministracion.SelectedTab = _tabPaginaConfiguracion;
+
             MostrarConfiguracion();
         }
+        private void TabAdministracion_DrawItem(object? sender, DrawItemEventArgs e)
+        {
+            if (_tabAdministracion == null)
+                return;
 
+            bool seleccionada = e.Index == _tabAdministracion.SelectedIndex;
+
+            Color fondo = seleccionada
+                ? TemaSistema.Seleccion
+                : TemaSistema.Fondo;
+
+            Color texto = seleccionada
+                ? Color.Black
+                : Color.FromArgb(70, 65, 80);
+
+            using (SolidBrush pincel = new SolidBrush(fondo))
+            using (SolidBrush pincelTexto = new SolidBrush(texto))
+            {
+                e.Graphics.FillRectangle(pincel, e.Bounds);
+
+                TextRenderer.DrawText(
+                    e.Graphics,
+                    _tabAdministracion.TabPages[e.Index].Text,
+                    _tabAdministracion.Font,
+                    e.Bounds,
+                    texto,
+                    TextFormatFlags.HorizontalCenter |
+                    TextFormatFlags.VerticalCenter);
+            }
+        }
+        private static void PrepararFormularioEmbebido(Form formulario)
+        {
+            formulario.TopLevel = false;
+            formulario.FormBorderStyle = FormBorderStyle.None;
+            formulario.WindowState = FormWindowState.Normal;
+            formulario.ShowInTaskbar = false;
+            formulario.Dock = DockStyle.Fill;
+            formulario.Margin = Padding.Empty;
+        }
+        private void MostrarConfiguracion()
+        {
+            if (_pnlHostFormularioConfiguracion == null)
+                return;
+
+            if (_vistaConfiguracion == null ||
+                _vistaConfiguracion.IsDisposed)
+            {
+                _vistaConfiguracion = new FConfiguracion();
+
+                _vistaConfiguracion.PrepararComoContenidoEmbebido();
+
+                PrepararFormularioEmbebido(_vistaConfiguracion);
+            }
+
+            if (_vistaConfiguracion.Parent != _pnlHostFormularioConfiguracion)
+            {
+                _vistaConfiguracion.Parent?.Controls.Remove(_vistaConfiguracion);
+
+                _pnlHostFormularioConfiguracion.Controls.Add(
+                    _vistaConfiguracion);
+            }
+
+            if (!_vistaConfiguracion.Visible)
+                _vistaConfiguracion.Show();
+
+            _vistaConfiguracion.BringToFront();
+        }
+        private void MostrarEstadisticas()
+        {
+            if (_tabPaginaEstadisticas == null)
+                return;
+
+            if (_vistaEstadisticas == null ||
+                _vistaEstadisticas.IsDisposed)
+            {
+                _vistaEstadisticas = new FEstadisticas();
+
+                PrepararFormularioEmbebido(_vistaEstadisticas);
+            }
+
+            if (_vistaEstadisticas.Parent != _tabPaginaEstadisticas)
+            {
+                _vistaEstadisticas.Parent?.Controls.Remove(_vistaEstadisticas);
+
+                _tabPaginaEstadisticas.Controls.Add(_vistaEstadisticas);
+            }
+
+            if (!_vistaEstadisticas.Visible)
+                _vistaEstadisticas.Show();
+
+            _vistaEstadisticas.BringToFront();
+        }
+        private void TabAdministracion_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (_tabAdministracion == null)
+                return;
+
+            if (_tabAdministracion.SelectedTab == _tabPaginaConfiguracion)
+            {
+                MostrarConfiguracion();
+            }
+            else if (_tabAdministracion.SelectedTab == _tabPaginaEstadisticas)
+            {
+                MostrarEstadisticas();
+            }
+        }
         // Navegación de los módulos administrativos.
         private void btnVolver_Click(object sender, EventArgs e)
         {
-            if (_vistaConfiguracion != null && !_vistaConfiguracion.IsDisposed &&
+            if (_vistaConfiguracion != null &&
+                !_vistaConfiguracion.IsDisposed &&
                 !_vistaConfiguracion.PuedeCerrar())
+            {
                 return;
+            }
 
             Close();
         }
@@ -109,29 +345,29 @@ namespace Presentacion.Core.Administracion
         private void historialVentasLibresToolStripMenuItem_Click(object sender, EventArgs e) => new FVentaLibreConsulta().Show();
         private void nuevaVentaLibreToolStripMenuItem_Click(object sender, EventArgs e) => new FVentaLibre(_logeadoId).Show();
 
-        private void MostrarConfiguracion()
-        {
-            if (_formularioConfiguracion == null ||
-                _formularioConfiguracion.IsDisposed)
-            {
-                _formularioConfiguracion = new FConfiguracion();
+        //private void MostrarConfiguracion()
+        //{
+        //    if (_formularioConfiguracion == null ||
+        //        _formularioConfiguracion.IsDisposed)
+        //    {
+        //        _formularioConfiguracion = new FConfiguracion();
 
-                _formularioConfiguracion.PrepararComoContenidoEmbebido();
+        //        _formularioConfiguracion.PrepararComoContenidoEmbebido();
 
-                _formularioConfiguracion.TopLevel = false;
-                _formularioConfiguracion.Dock = DockStyle.Fill;
-                _formularioConfiguracion.Margin = Padding.Empty;
-            }
+        //        _formularioConfiguracion.TopLevel = false;
+        //        _formularioConfiguracion.Dock = DockStyle.Fill;
+        //        _formularioConfiguracion.Margin = Padding.Empty;
+        //    }
 
-            if (_formularioConfiguracion.Parent != pnlConfiguracion)
-            {
-                pnlConfiguracion.Controls.Clear();
-                pnlConfiguracion.Controls.Add(_formularioConfiguracion);
-            }
+        //    if (_formularioConfiguracion.Parent != pnlConfiguracion)
+        //    {
+        //        pnlConfiguracion.Controls.Clear();
+        //        pnlConfiguracion.Controls.Add(_formularioConfiguracion);
+        //    }
 
-            _formularioConfiguracion.Show();
-            _formularioConfiguracion.BringToFront();
-        }
+        //    _formularioConfiguracion.Show();
+        //    _formularioConfiguracion.BringToFront();
+        //}
 
         /// <summary>
         /// Abre el visor de comprobantes PDF almacenados localmente.
@@ -214,8 +450,11 @@ namespace Presentacion.Core.Administracion
 
         private void acccesoToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            // Se mantiene esta opción como ventana independiente del menú.
-            new FConfiguracion().Show();
+            if (_tabAdministracion != null &&
+                _tabPaginaConfiguracion != null)
+            {
+                _tabAdministracion.SelectedTab = _tabPaginaConfiguracion;
+            }
         }
 
         /// <summary>
@@ -265,9 +504,11 @@ namespace Presentacion.Core.Administracion
 
         private void btnEstadisticas_Click(object sender, EventArgs e)
         {
-            var FEstadisticas = new FEstadisticas();
-            FEstadisticas.Show();
-
+            if (_tabAdministracion != null &&
+                _tabPaginaEstadisticas != null)
+            {
+                _tabAdministracion.SelectedTab = _tabPaginaEstadisticas;
+            }
         }
     }
 }

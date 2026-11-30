@@ -163,15 +163,49 @@ namespace Presentacion
             flowLayoutPanel3.BackColor = fondo;
 
             tcIzquierda.BackColor = fondo;
-            tcIzquierda.HeaderBackColor = fondo;
             tcIzquierda.AplicarTema();
-            tabPage1.UseVisualStyleBackColor = false;
+
+            tcIzquierda.HeaderBackColor = Color.FromArgb(235, 232, 240);
+            tcIzquierda.SizeMode = TabSizeMode.Fixed;
+            tcIzquierda.ItemSize = new Size(170, 38);
+            tcIzquierda.DrawMode = TabDrawMode.OwnerDrawFixed;
+
+            tcIzquierda.DrawItem -= TcIzquierda_DrawItem;
+            tcIzquierda.DrawItem += TcIzquierda_DrawItem;
             tabPage1.BackColor = fondo;
             tabPage1.Text = "Acceso Rápido";
             tabPage2.UseVisualStyleBackColor = false;
             tabPage2.BackColor = fondo;
         }
+        private void TcIzquierda_DrawItem(object? sender, DrawItemEventArgs e)
+        {
+            if (e.Index < 0 || e.Index >= tcIzquierda.TabPages.Count)
+                return;
 
+            bool seleccionada = e.Index == tcIzquierda.SelectedIndex;
+
+            Color fondo = seleccionada
+                ? Color.FromArgb(112, 88, 150)
+                : Color.FromArgb(235, 232, 240);
+
+            Color texto = seleccionada
+                ? Color.White
+                : Color.FromArgb(70, 65, 80);
+
+            using (SolidBrush pincel = new SolidBrush(fondo))
+            {
+                e.Graphics.FillRectangle(pincel, e.Bounds);
+            }
+
+            TextRenderer.DrawText(
+                e.Graphics,
+                tcIzquierda.TabPages[e.Index].Text,
+                tcIzquierda.Font,
+                e.Bounds,
+                texto,
+                TextFormatFlags.HorizontalCenter |
+                TextFormatFlags.VerticalCenter);
+        }
         private void InicializarTimers()
         {
             // Timer Hora Sistema (Reloj superior)
