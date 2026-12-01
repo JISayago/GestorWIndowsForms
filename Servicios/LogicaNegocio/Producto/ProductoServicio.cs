@@ -663,15 +663,117 @@ namespace Servicios.LogicaNegocio.Producto
             if (filtros.Page < 1)
                 filtros.Page = 1;
 
-            // 🔹 ORDEN
-            query = query
-               .OrderBy(e =>
-                   e.Estado == (int)EstadoProducto.Disponible ? 0 :
-                   e.Estado == (int)EstadoProducto.SinStock ? 1 :
-                   e.Estado == (int)EstadoProducto.Vencido ? 2 :
-                   e.Estado == (int)EstadoProducto.Discontinuado ? 3 :
-                   4)
-               .ThenBy(e => e.Descripcion);
+            // 🔹 ORDENAMIENTO GLOBAL
+            // El orden se aplica sobre IQueryable, antes de Skip y Take.
+
+            switch (filtros.OrdenarPor)
+            {
+                case "Descripcion":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(e => EF.Functions.Collate(e.Descripcion, collation))
+                               .ThenBy(e => e.ProductoId)
+                        : query.OrderByDescending(e => EF.Functions.Collate(e.Descripcion, collation))
+                               .ThenBy(e => e.ProductoId);
+
+                    break;
+
+                case "MarcaNombre":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(e => e.Marca != null
+                            ? EF.Functions.Collate(e.Marca.Nombre, collation)
+                            : string.Empty)
+                            .ThenBy(e => e.ProductoId)
+                        : query.OrderByDescending(e => e.Marca != null
+                            ? EF.Functions.Collate(e.Marca.Nombre, collation)
+                            : string.Empty)
+                            .ThenBy(e => e.ProductoId);
+
+                    break;
+
+                case "RubroNombre":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(e => e.Rubro != null
+                            ? EF.Functions.Collate(e.Rubro.Nombre, collation)
+                            : string.Empty)
+                            .ThenBy(e => e.ProductoId)
+                        : query.OrderByDescending(e => e.Rubro != null
+                            ? EF.Functions.Collate(e.Rubro.Nombre, collation)
+                            : string.Empty)
+                            .ThenBy(e => e.ProductoId);
+
+                    break;
+
+                case "PrecioCosto":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(e => e.PrecioCosto).ThenBy(e => e.ProductoId)
+                        : query.OrderByDescending(e => e.PrecioCosto).ThenBy(e => e.ProductoId);
+
+                    break;
+
+                case "PrecioVenta":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(e => e.PrecioVenta).ThenBy(e => e.ProductoId)
+                        : query.OrderByDescending(e => e.PrecioVenta).ThenBy(e => e.ProductoId);
+
+                    break;
+
+                case "Stock":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(e => e.Stock).ThenBy(e => e.ProductoId)
+                        : query.OrderByDescending(e => e.Stock).ThenBy(e => e.ProductoId);
+
+                    break;
+
+                case "EstadoDescripcion":
+                case "Estado":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(e =>
+                            e.Estado == (int)EstadoProducto.Disponible ? 0 :
+                            e.Estado == (int)EstadoProducto.SinStock ? 1 :
+                            e.Estado == (int)EstadoProducto.Vencido ? 2 :
+                            e.Estado == (int)EstadoProducto.Discontinuado ? 3 :
+                            4)
+                            .ThenBy(e => e.ProductoId)
+                        : query.OrderByDescending(e =>
+                            e.Estado == (int)EstadoProducto.Disponible ? 0 :
+                            e.Estado == (int)EstadoProducto.SinStock ? 1 :
+                            e.Estado == (int)EstadoProducto.Vencido ? 2 :
+                            e.Estado == (int)EstadoProducto.Discontinuado ? 3 :
+                            4)
+                            .ThenBy(e => e.ProductoId);
+
+                    break;
+
+                case "ControlLoteDescripcion":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(e => e.ControlPorLote).ThenBy(e => e.ProductoId)
+                        : query.OrderByDescending(e => e.ControlPorLote).ThenBy(e => e.ProductoId);
+
+                    break;
+
+                default:
+
+                    // Orden predeterminado original.
+                    query = query
+                        .OrderBy(e =>
+                            e.Estado == (int)EstadoProducto.Disponible ? 0 :
+                            e.Estado == (int)EstadoProducto.SinStock ? 1 :
+                            e.Estado == (int)EstadoProducto.Vencido ? 2 :
+                            e.Estado == (int)EstadoProducto.Discontinuado ? 3 :
+                            4)
+                        .ThenBy(e => e.Descripcion)
+                        .ThenBy(e => e.ProductoId);
+
+                    break;
+            }
 
             // 🔹 DATA
             var data = query
