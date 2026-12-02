@@ -43,7 +43,10 @@ namespace Presentacion.FBase
 
         protected virtual string TextoLblCbx3 => "Filtro 3";
         protected virtual string TextoTitular => "Aqui se describe que se esta mostrando";
-
+        
+        // Ordenamiento de la consulta completa
+        private string _ordenarPor;
+        private bool _ordenAscendente = true;
 
 
         public FBaseConsulta()
@@ -69,6 +72,8 @@ namespace Presentacion.FBase
             dgvGrilla.CellDoubleClick += DgvGrilla_CellDoubleClick;
             dgvGrilla.CellClick += DgvGrilla_CellClick;
             dgvGrilla.MouseDown += DgvGrilla_MouseDown;
+            dgvGrilla.ColumnHeaderMouseClick += DgvGrilla_ColumnHeaderMouseClick;
+
             FondoGrillaVacioHelper.Aplicar(dgvGrilla);
             dgvGrilla.Resize += (_, __) => AjustarAlturaFilasParaPageSize();
             dgvGrilla.DataBindingComplete += (_, __) => AjustarAlturaFilasParaPageSize();
@@ -650,6 +655,9 @@ namespace Presentacion.FBase
                 Bool1 = ObtenerFiltroBool(chkBool1),
                 Bool2 = ObtenerFiltroBool(chkBool2),
 
+                OrdenarPor = _ordenarPor,
+                Ascendente = _ordenAscendente,
+
                 Page = paginaActual,
                 PageSize = pageSize
             };
@@ -661,8 +669,77 @@ namespace Presentacion.FBase
 
             ActualizarDatos(dgvGrilla, ultimoFiltro);
 
+            ActualizarIndicadorOrdenamiento();
+
             EvaluarAccionesPorEstado(ultimoFiltro);
             AjustarAlturaFilasParaPageSize();
+        }
+        private void DgvGrilla_ColumnHeaderMouseClick(
+    object sender,
+    DataGridViewCellMouseEventArgs e)
+        {
+            if (e.ColumnIndex < 0 || e.ColumnIndex >= dgvGrilla.Columns.Count)
+                return;
+
+            var columna = dgvGrilla.Columns[e.ColumnIndex];
+
+            if (columna == null || !columna.Visible)
+                return;
+
+            // Utilizamos DataPropertyName porque algunas consultas
+            // cambian el Name visual de las columnas.
+            string propiedad = columna.DataPropertyName;
+
+            if (string.IsNullOrWhiteSpace(propiedad))
+                return;
+
+            if (string.Equals(
+                _ordenarPor,
+                propiedad,
+                StringComparison.OrdinalIgnoreCase))
+            {
+                // Segundo clic sobre la misma columna: invierte el orden.
+                _ordenAscendente = !_ordenAscendente;
+            }
+            else
+            {
+                // Nueva columna: comienza ordenando ascendentemente.
+                _ordenarPor = propiedad;
+                _ordenAscendente = true;
+            }
+
+            // Siempre vuelve a consultar desde la primera página.
+            paginaActual = 1;
+
+            RefrescarGrilla();
+        }
+
+        private void ActualizarIndicadorOrdenamiento()
+        {
+            if (dgvGrilla == null)
+                return;
+
+            foreach (DataGridViewColumn columna in dgvGrilla.Columns)
+            {
+                // Desactivamos el ordenamiento local de DataGridView.
+                columna.SortMode = DataGridViewColumnSortMode.Programmatic;
+
+                if (!string.IsNullOrWhiteSpace(_ordenarPor) &&
+                    string.Equals(
+                        columna.DataPropertyName,
+                        _ordenarPor,
+                        StringComparison.OrdinalIgnoreCase))
+                {
+                    columna.HeaderCell.SortGlyphDirection =
+                        _ordenAscendente
+                            ? SortOrder.Ascending
+                            : SortOrder.Descending;
+                }
+                else
+                {
+                    columna.HeaderCell.SortGlyphDirection = SortOrder.None;
+                }
+            }
         }
 
         protected virtual object ObtenerFiltroCombo(ComboBox combo)

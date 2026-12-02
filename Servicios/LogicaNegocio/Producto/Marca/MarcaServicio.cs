@@ -173,8 +173,50 @@ namespace Servicios.LogicaNegocio.Articulo.Marca
             if (filtros.Page < 1)
                 filtros.Page = 1;
 
-            // 🔽 ORDEN
-            query = query.OrderBy(x => x.Nombre);
+            // =========================================================
+            // 🔽 ORDENAMIENTO GLOBAL
+            // =========================================================
+
+            switch (filtros.OrdenarPor)
+            {
+                case "Id":
+                case "MarcaId":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(x => x.MarcaId)
+                        : query.OrderByDescending(x => x.MarcaId);
+
+                    break;
+
+                case "Nombre":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(x => EF.Functions.Collate(x.Nombre, collation))
+                               .ThenBy(x => x.MarcaId)
+                        : query.OrderByDescending(x => EF.Functions.Collate(x.Nombre, collation))
+                               .ThenBy(x => x.MarcaId);
+
+                    break;
+
+                case "EstaEliminado":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(x => x.EstaEliminado)
+                               .ThenBy(x => x.MarcaId)
+                        : query.OrderByDescending(x => x.EstaEliminado)
+                               .ThenBy(x => x.MarcaId);
+
+                    break;
+
+                default:
+
+                    // Orden predeterminado original.
+                    query = query
+                        .OrderBy(x => x.Nombre)
+                        .ThenBy(x => x.MarcaId);
+
+                    break;
+            }
 
             // 📄 DATA
             var data = query

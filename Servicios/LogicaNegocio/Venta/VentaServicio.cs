@@ -1220,11 +1220,96 @@ namespace Servicios.LogicaNegocio.Venta
                 filtros.Page = 1;
 
             // =========================================================
-            // 📌 ORDEN
+            // 📌 ORDENAMIENTO GLOBAL
             // =========================================================
 
-            query = query
-                .OrderByDescending(v => v.FechaVenta);
+            switch (filtros.OrdenarPor)
+            {
+                case "VentaId":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(v => v.VentaId)
+                        : query.OrderByDescending(v => v.VentaId);
+
+                    break;
+
+                case "NumeroVenta":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(v => EF.Functions.Collate(v.NumeroVenta, "Latin1_General_CI_AI"))
+                               .ThenBy(v => v.VentaId)
+                        : query.OrderByDescending(v => EF.Functions.Collate(v.NumeroVenta, "Latin1_General_CI_AI"))
+                               .ThenBy(v => v.VentaId);
+
+                    break;
+
+                case "FechaVenta":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(v => v.FechaVenta)
+                               .ThenBy(v => v.VentaId)
+                        : query.OrderByDescending(v => v.FechaVenta)
+                               .ThenBy(v => v.VentaId);
+
+                    break;
+
+                case "Total":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(v => v.Total)
+                               .ThenBy(v => v.VentaId)
+                        : query.OrderByDescending(v => v.Total)
+                               .ThenBy(v => v.VentaId);
+
+                    break;
+
+                case "Estado":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(v => v.Estado)
+                               .ThenBy(v => v.VentaId)
+                        : query.OrderByDescending(v => v.Estado)
+                               .ThenBy(v => v.VentaId);
+
+                    break;
+
+                case "Detalle":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(v => EF.Functions.Collate(v.Detalle, "Latin1_General_CI_AI"))
+                               .ThenBy(v => v.VentaId)
+                        : query.OrderByDescending(v => EF.Functions.Collate(v.Detalle, "Latin1_General_CI_AI"))
+                               .ThenBy(v => v.VentaId);
+
+                    break;
+
+                case "ClienteNombreCompleto":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(v => EF.Functions.Collate(
+                                v.Cliente != null
+                                    ? v.Cliente.Persona.Nombre + " " + v.Cliente.Persona.Apellido
+                                    : string.Empty,
+                                "Latin1_General_CI_AI"))
+                            .ThenBy(v => v.VentaId)
+                        : query.OrderByDescending(v => EF.Functions.Collate(
+                                v.Cliente != null
+                                    ? v.Cliente.Persona.Nombre + " " + v.Cliente.Persona.Apellido
+                                    : string.Empty,
+                                "Latin1_General_CI_AI"))
+                            .ThenBy(v => v.VentaId);
+
+                    break;
+
+                default:
+
+                    // Orden predeterminado original.
+                    query = query
+                        .OrderByDescending(v => v.FechaVenta)
+                        .ThenByDescending(v => v.VentaId);
+
+                    break;
+            }
 
             // =========================================================
             // 📦 DATA
