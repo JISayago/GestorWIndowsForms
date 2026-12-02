@@ -153,8 +153,50 @@ namespace Servicios.LogicaNegocio.Producto.Rubro
             if (filtros.Page < 1)
                 filtros.Page = 1;
 
-            // 🔽 ORDEN
-            query = query.OrderBy(x => x.Nombre);
+            // =========================================================
+            // 🔽 ORDENAMIENTO GLOBAL
+            // =========================================================
+
+            switch (filtros.OrdenarPor)
+            {
+                case "Id":
+                case "RubroId":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(x => x.RubroId)
+                        : query.OrderByDescending(x => x.RubroId);
+
+                    break;
+
+                case "Nombre":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(x => EF.Functions.Collate(x.Nombre, collation))
+                               .ThenBy(x => x.RubroId)
+                        : query.OrderByDescending(x => EF.Functions.Collate(x.Nombre, collation))
+                               .ThenBy(x => x.RubroId);
+
+                    break;
+
+                case "EstaEliminado":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(x => x.EstaEliminado)
+                               .ThenBy(x => x.RubroId)
+                        : query.OrderByDescending(x => x.EstaEliminado)
+                               .ThenBy(x => x.RubroId);
+
+                    break;
+
+                default:
+
+                    // Orden predeterminado original.
+                    query = query
+                        .OrderBy(x => x.Nombre)
+                        .ThenBy(x => x.RubroId);
+
+                    break;
+            }
 
             // 📄 DATA
             var data = query

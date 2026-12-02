@@ -730,16 +730,141 @@ namespace Servicios.LogicaNegocio.Gasto
                 filtros.Page = 1;
 
             // =========================================================
-            // ORDEN
+            // ORDENAMIENTO GLOBAL
             // =========================================================
 
-            query = query
-                .OrderBy(g =>
-                    g.EstadoGasto == (int)EstadoGasto.Pagado)
-                .ThenByDescending(g =>
-                    g.FechaGasto ?? g.FechaRegistro)
-                .ThenByDescending(g =>
-                    g.FechaRegistro);
+            switch (filtros.OrdenarPor)
+            {
+                case "GastoId":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(g => g.GastoId)
+                        : query.OrderByDescending(g => g.GastoId);
+
+                    break;
+
+                case "NumeroGasto":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(g => EF.Functions.Collate(g.NumeroGasto, collation))
+                               .ThenBy(g => g.GastoId)
+                        : query.OrderByDescending(g => EF.Functions.Collate(g.NumeroGasto, collation))
+                               .ThenBy(g => g.GastoId);
+
+                    break;
+
+                case "IdEmpleado":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(g => g.IdEmpleado)
+                               .ThenBy(g => g.GastoId)
+                        : query.OrderByDescending(g => g.IdEmpleado)
+                               .ThenBy(g => g.GastoId);
+
+                    break;
+
+                case "NombreEmpleado":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(g =>
+                            EF.Functions.Collate(
+                                g.Empleado.Persona.Nombre + " " +
+                                g.Empleado.Persona.Apellido,
+                                collation))
+                            .ThenBy(g => g.GastoId)
+                        : query.OrderByDescending(g =>
+                            EF.Functions.Collate(
+                                g.Empleado.Persona.Nombre + " " +
+                                g.Empleado.Persona.Apellido,
+                                collation))
+                            .ThenBy(g => g.GastoId);
+
+                    break;
+
+                case "CategoriaGasto":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(g => g.CategoriaGasto)
+                               .ThenBy(g => g.GastoId)
+                        : query.OrderByDescending(g => g.CategoriaGasto)
+                               .ThenBy(g => g.GastoId);
+
+                    break;
+
+                case "FechaGasto":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(g => g.FechaGasto)
+                               .ThenBy(g => g.GastoId)
+                        : query.OrderByDescending(g => g.FechaGasto)
+                               .ThenBy(g => g.GastoId);
+
+                    break;
+
+                case "FechaRegistro":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(g => g.FechaRegistro)
+                               .ThenBy(g => g.GastoId)
+                        : query.OrderByDescending(g => g.FechaRegistro)
+                               .ThenBy(g => g.GastoId);
+
+                    break;
+
+                case "MontoTotal":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(g => g.MontoTotal)
+                               .ThenBy(g => g.GastoId)
+                        : query.OrderByDescending(g => g.MontoTotal)
+                               .ThenBy(g => g.GastoId);
+
+                    break;
+
+                case "MontoPagado":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(g => g.MontoPagado)
+                               .ThenBy(g => g.GastoId)
+                        : query.OrderByDescending(g => g.MontoPagado)
+                               .ThenBy(g => g.GastoId);
+
+                    break;
+
+                case "EstadoGasto":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(g => g.EstadoGasto)
+                               .ThenBy(g => g.GastoId)
+                        : query.OrderByDescending(g => g.EstadoGasto)
+                               .ThenBy(g => g.GastoId);
+
+                    break;
+
+                case "Detalle":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(g => EF.Functions.Collate(g.Detalle, collation))
+                               .ThenBy(g => g.GastoId)
+                        : query.OrderByDescending(g => EF.Functions.Collate(g.Detalle, collation))
+                               .ThenBy(g => g.GastoId);
+
+                    break;
+
+                default:
+
+                    // Orden predeterminado original.
+                    query = query
+                        .OrderBy(g =>
+                            g.EstadoGasto == (int)EstadoGasto.Pagado)
+                        .ThenByDescending(g =>
+                            g.FechaGasto ?? g.FechaRegistro)
+                        .ThenByDescending(g =>
+                            g.FechaRegistro)
+                        .ThenBy(g => g.GastoId);
+
+                    break;
+            }
 
             // =========================================================
             // DATA

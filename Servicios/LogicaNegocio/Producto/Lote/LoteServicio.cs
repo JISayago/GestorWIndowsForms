@@ -256,22 +256,140 @@ namespace Servicios.LogicaNegocio.Producto.Lote
             if (filtros.Page < 1)
                 filtros.Page = 1;
 
-            // 📌 ORDEN
+
+            // =========================================================
+            // 📌 ORDENAMIENTO GLOBAL
+            // =========================================================
             IQueryable<AccesoDatos.Entidades.Lote> queryOrdenado;
 
-            if (tipoFecha == "Vencimiento")
+            switch (filtros.OrdenarPor)
             {
-                // Más próximos a vencer primero
+                case "Id":
+                case "LoteId":
 
-                queryOrdenado = query
-                    .OrderBy(x => x.FechaVencimiento ?? DateTime.MaxValue);
-            }
-            else
-            {
-                // Más recientes primero
+                    queryOrdenado = filtros.Ascendente
+                        ? query.OrderBy(x => x.LoteId)
+                        : query.OrderByDescending(x => x.LoteId);
 
-                queryOrdenado = query
-                    .OrderByDescending(x => x.FechaAlta);
+                    break;
+
+                case "IdProducto":
+
+                    queryOrdenado = filtros.Ascendente
+                        ? query.OrderBy(x => x.IdProducto)
+                               .ThenBy(x => x.LoteId)
+                        : query.OrderByDescending(x => x.IdProducto)
+                               .ThenBy(x => x.LoteId);
+
+                    break;
+
+                case "NombreProducto":
+
+                    queryOrdenado = filtros.Ascendente
+                        ? query.OrderBy(x => EF.Functions.Collate(x.Producto.Descripcion, collation))
+                               .ThenBy(x => x.LoteId)
+                        : query.OrderByDescending(x => EF.Functions.Collate(x.Producto.Descripcion, collation))
+                               .ThenBy(x => x.LoteId);
+
+                    break;
+
+                case "NumeroLote":
+
+                    queryOrdenado = filtros.Ascendente
+                        ? query.OrderBy(x => EF.Functions.Collate(x.NumeroLote, collation))
+                               .ThenBy(x => x.LoteId)
+                        : query.OrderByDescending(x => EF.Functions.Collate(x.NumeroLote, collation))
+                               .ThenBy(x => x.LoteId);
+
+                    break;
+
+                case "Descripcion":
+
+                    queryOrdenado = filtros.Ascendente
+                        ? query.OrderBy(x => EF.Functions.Collate(x.Descripcion, collation))
+                               .ThenBy(x => x.LoteId)
+                        : query.OrderByDescending(x => EF.Functions.Collate(x.Descripcion, collation))
+                               .ThenBy(x => x.LoteId);
+
+                    break;
+
+                case "FechaAlta":
+
+                    queryOrdenado = filtros.Ascendente
+                        ? query.OrderBy(x => x.FechaAlta)
+                               .ThenBy(x => x.LoteId)
+                        : query.OrderByDescending(x => x.FechaAlta)
+                               .ThenBy(x => x.LoteId);
+
+                    break;
+
+                case "FechaVencimiento":
+
+                    queryOrdenado = filtros.Ascendente
+                        ? query.OrderBy(x => x.FechaVencimiento)
+                               .ThenBy(x => x.LoteId)
+                        : query.OrderByDescending(x => x.FechaVencimiento)
+                               .ThenBy(x => x.LoteId);
+
+                    break;
+
+                case "StockInicial":
+
+                    queryOrdenado = filtros.Ascendente
+                        ? query.OrderBy(x => x.StockIncial)
+                               .ThenBy(x => x.LoteId)
+                        : query.OrderByDescending(x => x.StockIncial)
+                               .ThenBy(x => x.LoteId);
+
+                    break;
+
+                case "StockActual":
+
+                    queryOrdenado = filtros.Ascendente
+                        ? query.OrderBy(x => x.StockActual)
+                               .ThenBy(x => x.LoteId)
+                        : query.OrderByDescending(x => x.StockActual)
+                               .ThenBy(x => x.LoteId);
+
+                    break;
+
+                case "EstaVencido":
+
+                    queryOrdenado = filtros.Ascendente
+                        ? query.OrderBy(x => x.EstaVencido)
+                               .ThenBy(x => x.LoteId)
+                        : query.OrderByDescending(x => x.EstaVencido)
+                               .ThenBy(x => x.LoteId);
+
+                    break;
+
+                case "EstaActivo":
+
+                    queryOrdenado = filtros.Ascendente
+                        ? query.OrderBy(x => x.EstaActivo)
+                               .ThenBy(x => x.LoteId)
+                        : query.OrderByDescending(x => x.EstaActivo)
+                               .ThenBy(x => x.LoteId);
+
+                    break;
+
+                default:
+
+                    // Orden predeterminado original.
+                    if (tipoFecha == "Vencimiento")
+                    {
+                        queryOrdenado = query
+                            .OrderBy(x => x.FechaVencimiento ?? DateTime.MaxValue)
+                            .ThenBy(x => x.LoteId);
+                    }
+                    else
+                    {
+                        queryOrdenado = query
+                            .OrderByDescending(x => x.FechaAlta)
+                            .ThenBy(x => x.LoteId);
+                    }
+
+                    break;
             }
 
             // 📦 DATA

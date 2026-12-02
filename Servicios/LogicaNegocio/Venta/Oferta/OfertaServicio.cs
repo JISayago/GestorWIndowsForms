@@ -502,16 +502,117 @@ namespace Servicios.LogicaNegocio.Venta.Oferta
                 filtros.Page = 1;
 
             // =========================================================
-            // ORDEN
+            // ORDENAMIENTO GLOBAL
             // =========================================================
 
-            if (filtroFecha == "FechaFin")
+            switch (filtros.OrdenarPor)
             {
-                query = query.OrderByDescending(x => x.FechaFin);
-            }
-            else
-            {
-                query = query.OrderByDescending(x => x.FechaInicio);
+                case "Id":
+                case "OfertaDescuentoId":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(x => x.OfertaDescuentoId)
+                        : query.OrderByDescending(x => x.OfertaDescuentoId);
+
+                    break;
+
+                case "Codigo":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(x => EF.Functions.Collate(x.Codigo, collation))
+                               .ThenBy(x => x.OfertaDescuentoId)
+                        : query.OrderByDescending(x => EF.Functions.Collate(x.Codigo, collation))
+                               .ThenBy(x => x.OfertaDescuentoId);
+
+                    break;
+
+                case "Descripcion":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(x => EF.Functions.Collate(x.Descripcion, collation))
+                               .ThenBy(x => x.OfertaDescuentoId)
+                        : query.OrderByDescending(x => EF.Functions.Collate(x.Descripcion, collation))
+                               .ThenBy(x => x.OfertaDescuentoId);
+
+                    break;
+
+                case "FechaInicio":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(x => x.FechaInicio)
+                               .ThenBy(x => x.OfertaDescuentoId)
+                        : query.OrderByDescending(x => x.FechaInicio)
+                               .ThenBy(x => x.OfertaDescuentoId);
+
+                    break;
+
+                case "FechaFin":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(x => x.FechaFin)
+                               .ThenBy(x => x.OfertaDescuentoId)
+                        : query.OrderByDescending(x => x.FechaFin)
+                               .ThenBy(x => x.OfertaDescuentoId);
+
+                    break;
+
+                case "EstaActiva":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(x => x.EstaActiva)
+                               .ThenBy(x => x.OfertaDescuentoId)
+                        : query.OrderByDescending(x => x.EstaActiva)
+                               .ThenBy(x => x.OfertaDescuentoId);
+
+                    break;
+
+                case "TipoOferta":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(x => x.TipoOferta)
+                               .ThenBy(x => x.OfertaDescuentoId)
+                        : query.OrderByDescending(x => x.TipoOferta)
+                               .ThenBy(x => x.OfertaDescuentoId);
+
+                    break;
+
+                case "PorcentajeDescuento":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(x => x.PorcentajeDescuento)
+                               .ThenBy(x => x.OfertaDescuentoId)
+                        : query.OrderByDescending(x => x.PorcentajeDescuento)
+                               .ThenBy(x => x.OfertaDescuentoId);
+
+                    break;
+
+                case "PrecioFinal":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(x => x.PrecioFinal)
+                               .ThenBy(x => x.OfertaDescuentoId)
+                        : query.OrderByDescending(x => x.PrecioFinal)
+                               .ThenBy(x => x.OfertaDescuentoId);
+
+                    break;
+
+                default:
+
+                    // Orden predeterminado original.
+                    if (filtroFecha == "FechaFin")
+                    {
+                        query = query
+                            .OrderByDescending(x => x.FechaFin)
+                            .ThenBy(x => x.OfertaDescuentoId);
+                    }
+                    else
+                    {
+                        query = query
+                            .OrderByDescending(x => x.FechaInicio)
+                            .ThenBy(x => x.OfertaDescuentoId);
+                    }
+
+                    break;
             }
 
             // =========================================================
