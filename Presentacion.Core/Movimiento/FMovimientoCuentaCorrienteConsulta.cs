@@ -30,6 +30,7 @@ namespace Presentacion.Core.Movimiento
         }
 
         protected override string TextoTitular => "Movimientos de cuentas corrientes";
+        protected override string TextoLblBuscar => "Buscar por número o titular:";
         protected override string TextoLblCbx1 => "Cuenta corriente";
         protected override string TextoLblCbx2 => "Operación";
 

@@ -533,7 +533,9 @@ namespace Servicios.LogicaNegocio.Gasto
                         (
                             g.FechaGasto.HasValue &&
                             g.FechaGasto.Value >= desde
-                        ));
+                        )
+                        // Un gasto cargado hace poco sigue visible aunque se pague con una fecha anterior.
+                        || g.FechaRegistro >= desde);
                 }
             }
 

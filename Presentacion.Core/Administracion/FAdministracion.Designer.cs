@@ -29,6 +29,7 @@
             rOLESToolStripMenuItem = new ToolStripMenuItem();
             cLIENTESToolStripMenuItem = new ToolStripMenuItem();
             lISTADOCLIENTESToolStripMenuItem = new ToolStripMenuItem();
+            cUENTASCORRIENTESToolStripMenuItem = new ToolStripMenuItem();
             oFERTASToolStripMenuItem = new ToolStripMenuItem();
             nUEVAOFERTAToolStripMenuItem = new ToolStripMenuItem();
             lISTADOOFERTASToolStripMenuItem = new ToolStripMenuItem();
@@ -142,7 +143,7 @@
             // 
             // cLIENTESToolStripMenuItem
             // 
-            cLIENTESToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { lISTADOCLIENTESToolStripMenuItem });
+            cLIENTESToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { lISTADOCLIENTESToolStripMenuItem, cUENTASCORRIENTESToolStripMenuItem });
             cLIENTESToolStripMenuItem.Name = "cLIENTESToolStripMenuItem";
             cLIENTESToolStripMenuItem.Size = new Size(85, 24);
             cLIENTESToolStripMenuItem.Text = "CLIENTES";
@@ -153,6 +154,13 @@
             lISTADOCLIENTESToolStripMenuItem.Size = new Size(183, 24);
             lISTADOCLIENTESToolStripMenuItem.Text = "Listado Clientes";
             lISTADOCLIENTESToolStripMenuItem.Click += lISTADOCLIENTESToolStripMenuItem_Click;
+            //
+            // cUENTASCORRIENTESToolStripMenuItem
+            //
+            cUENTASCORRIENTESToolStripMenuItem.Name = "cUENTASCORRIENTESToolStripMenuItem";
+            cUENTASCORRIENTESToolStripMenuItem.Size = new Size(183, 24);
+            cUENTASCORRIENTESToolStripMenuItem.Text = "Cuentas Corrientes";
+            cUENTASCORRIENTESToolStripMenuItem.Click += cUENTASCORRIENTESToolStripMenuItem_Click;
             // 
             // oFERTASToolStripMenuItem
             // 
@@ -492,6 +500,7 @@
         private ToolStripMenuItem lISTADOEMPLEADOSToolStripMenuItem;
         private ToolStripMenuItem cLIENTESToolStripMenuItem;
         private ToolStripMenuItem lISTADOCLIENTESToolStripMenuItem;
+        private ToolStripMenuItem cUENTASCORRIENTESToolStripMenuItem;
         private ToolStripMenuItem pRODUCTOToolStripMenuItem;
         private ToolStripMenuItem sTOCKToolStripMenuItem;
         private ToolStripMenuItem mARCASToolStripMenuItem;

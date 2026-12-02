@@ -49,7 +49,15 @@ namespace Presentacion.Core.Movimiento
 
         protected override bool EsModoSoloLectura(FiltroConsulta filtro) => true;
 
-        protected override string TextoLblBuscar => "Buscar por número:";
+        protected override string TextoLblBuscar => "Buscar por número o referencia:";
+
+        /// <summary>
+        /// La base reescribe el label con el texto del primer combo ("Buscar por: Todas las cuentas"),
+        /// lo que confundía: acá el buscador siempre busca lo mismo, así que el label queda fijo.
+        /// </summary>
+        protected override void ActualizarLabelBusqueda()
+        {
+        }
 
         protected override void ConfigurarFiltrosUI()
         {

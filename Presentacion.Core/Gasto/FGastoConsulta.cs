@@ -235,10 +235,13 @@ namespace Presentacion.Core.Gasto
            Recargar();
         }
 
+        /// <summary>
+        /// Recarga conservando los filtros, la búsqueda y la página que el usuario tenía en pantalla
+        /// (antes se armaba un filtro vacío y se perdían "Histórico", "Anulados", fechas, etc.).
+        /// </summary>
         private void Recargar()
         {
-            var filtros = new FiltroConsulta();
-           ActualizarDatos(dgvGrilla, filtros);
+            RefrescarGrilla();
         }
 
         #endregion

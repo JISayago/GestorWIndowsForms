@@ -305,6 +305,7 @@ namespace Presentacion.Core.Administracion
         private void rUBROSToolStripMenuItem_Click(object sender, EventArgs e) => new FRubroConsulta(false).Show();
         private void lISTADOEMPLEADOSToolStripMenuItem_Click(object sender, EventArgs e) => new FEmpleadoConsulta(_logeadoId).Show();
         private void lISTADOCLIENTESToolStripMenuItem_Click(object sender, EventArgs e) => new FClienteConsulta().Show();
+        private void cUENTASCORRIENTESToolStripMenuItem_Click(object sender, EventArgs e) => new global::Presentacion.Core.CuentaCorriente.FCuentaCorrienteConsulta().Show();
         private void lISTADOOFERTASToolStripMenuItem_Click(object sender, EventArgs e) => new FOfertaConsulta().Show();
         private void lOTESToolStripMenuItem_Click(object sender, EventArgs e) => new FLoteConsulta().Show();
         private ContextMenuStrip? _menuMovimientos;
@@ -315,11 +316,11 @@ namespace Presentacion.Core.Administracion
             if (_menuMovimientos == null)
             {
                 var menu = new ContextMenuStrip();
-                menu.Items.Add("Libro de caja", null, (s, a) => new FMovimientoLibroCaja().Show());
+                menu.Items.Add("Movimientos", null, (s, a) => new FMovimientoGeneralConsulta().Show());
+                menu.Items.Add(new ToolStripSeparator());
+                menu.Items.Add("Movimientos de efectivo", null, (s, a) => new FMovimientoLibroCaja().Show());
                 menu.Items.Add("Cuentas corrientes", null, (s, a) => new FMovimientoCuentaCorrienteConsulta().Show());
                 menu.Items.Add("Gastos", null, (s, a) => new FMovimientoGastoConsulta().Show());
-                menu.Items.Add(new ToolStripSeparator());
-                menu.Items.Add("Todos los movimientos", null, (s, a) => new FMovimientoConsulta().Show());
 
                 // Mismo estilo que la barra de menú (fondo oscuro, texto crema, hover lila)
                 FBase.Helpers.EstiloMenuContextual.Aplicar(menu);
