@@ -75,18 +75,72 @@ namespace Servicios.LogicaNegocio.Movimiento
         }
 
         // =====================================================================
-        // OPCIONES PARA LOS COMBOS DE FILTRO
+        // MOVIMIENTOS (LIBRO CONTABLE): todo lo que se movió, afecte o no la caja
         // =====================================================================
-        public List<OpcionConsulta> ObtenerCajasParaFiltro()
+        public ResultadoMovimientos ConsultarMovimientos(FiltroMovimientos filtro)
         {
             using var context = new GestorContextDBFactory().CreateDbContext(null);
 
-            return context.Cajas
-                .AsNoTracking()
+            var query = context.Movimientos.AsNoTracking().AsQueryable();
+
+            if (filtro.AfectaCaja.HasValue)
+                query = query.Where(m => m.AfectaCaja == filtro.AfectaCaja.Value);
+
+            return Consultar(context, query, filtro, aplicarVentana: true);
+        }
+
+        // =====================================================================
+        // OPCIONES PARA LOS COMBOS DE FILTRO
+        // =====================================================================
+        private const int MaxCajasSinFechas = 15;
+
+        public List<OpcionConsulta> ObtenerCajasParaFiltro() =>
+            ObtenerCajasParaFiltro(null, null);
+
+        public List<OpcionConsulta> ObtenerCajasParaFiltro(DateTime? desde, DateTime? hasta, long? incluirCajaId = null)
+        {
+            using var context = new GestorContextDBFactory().CreateDbContext(null);
+
+            var query = context.Cajas.AsNoTracking().AsQueryable();
+
+            if (desde.HasValue || hasta.HasValue)
+            {
+                // La caja entra si su período [FechaInicio, FechaFin ?? ahora] se superpone con el rango.
+                if (hasta.HasValue)
+                {
+                    var limite = hasta.Value.Date.AddDays(1);
+                    query = query.Where(c => c.FechaInicio < limite);
+                }
+
+                if (desde.HasValue)
+                {
+                    var inicio = desde.Value.Date;
+                    query = query.Where(c => c.FechaFin == null || c.FechaFin >= inicio);
+                }
+            }
+
+            var cajas = query
                 .OrderByDescending(c => c.CajaId)
-                .Take(60)
+                .Take(desde.HasValue || hasta.HasValue ? 200 : MaxCajasSinFechas)
                 .Select(c => new { c.CajaId, c.FechaInicio, c.EstaCerrada })
-                .ToList()
+                .ToList();
+
+            // Si se pidió abrir una caja puntual que quedó fuera del recorte, se agrega igual.
+            if (incluirCajaId.HasValue && cajas.All(c => c.CajaId != incluirCajaId.Value))
+            {
+                var extra = context.Cajas.AsNoTracking()
+                    .Where(c => c.CajaId == incluirCajaId.Value)
+                    .Select(c => new { c.CajaId, c.FechaInicio, c.EstaCerrada })
+                    .FirstOrDefault();
+
+                if (extra != null)
+                {
+                    cajas.Add(extra);
+                    cajas = cajas.OrderByDescending(c => c.CajaId).ToList();
+                }
+            }
+
+            return cajas
                 .Select(c => new OpcionConsulta
                 {
                     Id = c.CajaId,
@@ -123,12 +177,10 @@ namespace Servicios.LogicaNegocio.Movimiento
             bool aplicarVentana)
         {
             if (!string.IsNullOrWhiteSpace(f.TextoBuscar))
-            {
-                var texto = f.TextoBuscar.Trim();
+                query = FiltrarPorTexto(context, query, f.TextoBuscar.Trim());
 
-                query = query.Where(m =>
-                    EF.Functions.Collate(m.NumeroMovimiento, Collation).Contains(texto));
-            }
+            if (f.TipoEntidad.HasValue)
+                query = query.Where(m => m.TipoEntidad == f.TipoEntidad.Value);
 
             if (f.Tipo.HasValue)
                 query = query.Where(m => m.TipoMovimiento == f.Tipo.Value);
@@ -207,6 +259,49 @@ namespace Servicios.LogicaNegocio.Movimiento
                 TotalIngresos = totalIngresos,
                 TotalEgresos = totalEgresos
             };
+        }
+
+        /// <summary>
+        /// Búsqueda de texto: coincide con el número del movimiento O con lo que se ve en la columna Referencia
+        /// (N° de venta, N° de venta libre, N° de gasto o nombre del titular de la cuenta corriente).
+        /// </summary>
+        private static IQueryable<AccesoDatos.Entidades.Movimiento> FiltrarPorTexto(
+            GestorContextDB context,
+            IQueryable<AccesoDatos.Entidades.Movimiento> query,
+            string texto)
+        {
+            var ventaIds = context.Ventas
+                .Where(v => EF.Functions.Collate(v.NumeroVenta, Collation).Contains(texto))
+                .Select(v => v.VentaId);
+
+            var libreIds = context.VentasLibres
+                .Where(v => EF.Functions.Collate(v.NumeroVenta, Collation).Contains(texto))
+                .Select(v => v.VentaLibreId);
+
+            var gastoIds = context.Gastos
+                .Where(g => g.NumeroGasto != null && EF.Functions.Collate(g.NumeroGasto, Collation).Contains(texto))
+                .Select(g => g.GastoId);
+
+            // Titular: nombre y apellido por separado, juntos ("Juan Perez") o el nombre guardado en la cuenta.
+            var cuentaIds = context.CuentaCorriente
+                .Where(c =>
+                    EF.Functions.Collate(c.Cliente.Persona.Nombre + " " + c.Cliente.Persona.Apellido, Collation).Contains(texto) ||
+                    EF.Functions.Collate(c.Cliente.Persona.Apellido + " " + c.Cliente.Persona.Nombre, Collation).Contains(texto) ||
+                    EF.Functions.Collate(c.NombreCuentaCorriente, Collation).Contains(texto))
+                .Select(c => c.CuentaCorrienteId);
+
+            var tVenta = (int)TipoEntidadMovimiento.Venta;
+            var tLibre = (int)TipoEntidadMovimiento.VentaLibre;
+            var tGasto = (int)TipoEntidadMovimiento.Gasto;
+            var tCuenta = (int)TipoEntidadMovimiento.CuentaCorriente;
+
+            return query.Where(m =>
+                EF.Functions.Collate(m.NumeroMovimiento, Collation).Contains(texto) ||
+                (m.EntidadId != null && (
+                    (m.TipoEntidad == tVenta && ventaIds.Contains(m.EntidadId.Value)) ||
+                    (m.TipoEntidad == tLibre && libreIds.Contains(m.EntidadId.Value)) ||
+                    (m.TipoEntidad == tGasto && gastoIds.Contains(m.EntidadId.Value)) ||
+                    (m.TipoEntidad == tCuenta && cuentaIds.Contains(m.EntidadId.Value)))));
         }
 
         /// <summary>Completa el texto legible de la entidad (N° de venta, de gasto, cuenta...) con una consulta por tipo.</summary>

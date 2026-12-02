@@ -27,7 +27,10 @@ namespace Servicios.LogicaNegocio.Movimiento.DTO
         /// <summary>Cuenta corriente o gasto puntual (con la cuenta se calcula el saldo).</summary>
         public long? EntidadId { get; set; }
 
-        /// <summary>Gastos: true = pagado desde la caja, false = pagado con otro origen.</summary>
+        /// <summary>Origen del movimiento (valor del enum TipoEntidadMovimiento: venta, gasto, cuenta corriente...).</summary>
+        public int? TipoEntidad { get; set; }
+
+        /// <summary>Gastos: true = pagado desde la caja, false = pagado con otro origen. En Movimientos: true = solo los que afectan la caja (efectivo).</summary>
         public bool? AfectaCaja { get; set; }
 
         public int Page { get; set; } = 1;
