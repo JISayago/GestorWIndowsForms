@@ -12,6 +12,8 @@ public class PermisoServicio : IPermisoServicio
 {
     public List<PermisoDTO> ObtenerPermisos(FiltroConsulta filtro)
     {
+        // no se le agrega el orden porque com oestan cargados por el ini carga todos
+        // y lo de la grilla acomodada lo hace automaticamente al orden ya que esta todos los registros en la misma lista no paginada
         var context = new GestorContextDBFactory().CreateDbContext(null);
         var query = context.Permisos.AsQueryable();
 

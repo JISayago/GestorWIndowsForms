@@ -479,14 +479,98 @@ namespace Servicios.LogicaNegocio.Movimiento
                 filtros.Page = 1;
 
             // =========================================================
-            // ORDEN
+            // ORDENAMIENTO GLOBAL
             // =========================================================
 
-            // El desempate por id mantiene estable la paginación
-            // cuando hay varios movimientos con la misma fecha.
-            query = query
-                .OrderByDescending(x => x.FechaMovimiento)
-                .ThenByDescending(x => x.MovimientoId);
+            switch (filtros.OrdenarPor)
+            {
+                case "MovimientoId":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(x => x.MovimientoId)
+                        : query.OrderByDescending(x => x.MovimientoId);
+
+                    break;
+
+                case "NumeroMovimiento":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(x => EF.Functions.Collate(x.NumeroMovimiento, collation))
+                               .ThenBy(x => x.MovimientoId)
+                        : query.OrderByDescending(x => EF.Functions.Collate(x.NumeroMovimiento, collation))
+                               .ThenBy(x => x.MovimientoId);
+
+                    break;
+
+                case "TipoMovimiento":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(x => x.TipoMovimiento)
+                               .ThenBy(x => x.MovimientoId)
+                        : query.OrderByDescending(x => x.TipoMovimiento)
+                               .ThenBy(x => x.MovimientoId);
+
+                    break;
+
+                case "Operacion":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(x => x.Operacion)
+                               .ThenBy(x => x.MovimientoId)
+                        : query.OrderByDescending(x => x.Operacion)
+                               .ThenBy(x => x.MovimientoId);
+
+                    break;
+
+                case "Monto":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(x => x.Monto)
+                               .ThenBy(x => x.MovimientoId)
+                        : query.OrderByDescending(x => x.Monto)
+                               .ThenBy(x => x.MovimientoId);
+
+                    break;
+
+                case "FechaMovimiento":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(x => x.FechaMovimiento)
+                               .ThenBy(x => x.MovimientoId)
+                        : query.OrderByDescending(x => x.FechaMovimiento)
+                               .ThenBy(x => x.MovimientoId);
+
+                    break;
+
+                case "EntidadId":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(x => x.EntidadId)
+                               .ThenBy(x => x.MovimientoId)
+                        : query.OrderByDescending(x => x.EntidadId)
+                               .ThenBy(x => x.MovimientoId);
+
+                    break;
+
+                case "TipoEntidad":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(x => x.TipoEntidad)
+                               .ThenBy(x => x.MovimientoId)
+                        : query.OrderByDescending(x => x.TipoEntidad)
+                               .ThenBy(x => x.MovimientoId);
+
+                    break;
+
+                default:
+
+                    // Orden predeterminado original.
+                    query = query
+                        .OrderByDescending(x => x.FechaMovimiento)
+                        .ThenByDescending(x => x.MovimientoId);
+
+                    break;
+            }
 
             // =========================================================
             // DATA
