@@ -165,8 +165,50 @@ namespace Servicios.LogicaNegocio.Articulo.Categoria
             if (filtros.Page < 1)
                 filtros.Page = 1;
 
-            // 🔽 ORDEN
-            query = query.OrderBy(x => x.Nombre);
+            // =========================================================
+            // 🔽 ORDENAMIENTO GLOBAL
+            // =========================================================
+
+            switch (filtros.OrdenarPor)
+            {
+                case "Id":
+                case "CategoriaId":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(x => x.CategoriaId)
+                        : query.OrderByDescending(x => x.CategoriaId);
+
+                    break;
+
+                case "Nombre":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(x => EF.Functions.Collate(x.Nombre, collation))
+                               .ThenBy(x => x.CategoriaId)
+                        : query.OrderByDescending(x => EF.Functions.Collate(x.Nombre, collation))
+                               .ThenBy(x => x.CategoriaId);
+
+                    break;
+
+                case "EstaEliminado":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(x => x.EstaEliminado)
+                               .ThenBy(x => x.CategoriaId)
+                        : query.OrderByDescending(x => x.EstaEliminado)
+                               .ThenBy(x => x.CategoriaId);
+
+                    break;
+
+                default:
+
+                    // Orden predeterminado original.
+                    query = query
+                        .OrderBy(x => x.Nombre)
+                        .ThenBy(x => x.CategoriaId);
+
+                    break;
+            }
 
             // 📄 DATA
             var data = query

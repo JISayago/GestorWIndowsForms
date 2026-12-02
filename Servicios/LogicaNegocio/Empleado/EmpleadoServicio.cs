@@ -392,12 +392,229 @@ namespace Servicios.LogicaNegocio.Empleado
                 filtros.Page = 1;
 
             // =========================================================
-            // 📌 ORDEN
+            // 📌 ORDENAMIENTO GLOBAL
             // =========================================================
 
-            query = query
-                .OrderBy(e => e.Persona.Apellido)
-                .ThenBy(e => e.Persona.Nombre);
+            switch (filtros.OrdenarPor)
+            {
+                case "PersonaId":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(e => e.PersonaId)
+                        : query.OrderByDescending(e => e.PersonaId);
+
+                    break;
+
+                case "Nombre":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(e => EF.Functions.Collate(e.Persona.Nombre, collation))
+                               .ThenBy(e => e.PersonaId)
+                        : query.OrderByDescending(e => EF.Functions.Collate(e.Persona.Nombre, collation))
+                               .ThenBy(e => e.PersonaId);
+
+                    break;
+
+                case "Apellido":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(e => EF.Functions.Collate(e.Persona.Apellido, collation))
+                               .ThenBy(e => e.Persona.Nombre)
+                               .ThenBy(e => e.PersonaId)
+                        : query.OrderByDescending(e => EF.Functions.Collate(e.Persona.Apellido, collation))
+                               .ThenBy(e => e.PersonaId);
+
+                    break;
+
+                case "ApyNom":
+                case "NombreCompleto":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(e => EF.Functions.Collate(e.Persona.Apellido, collation))
+                               .ThenBy(e => EF.Functions.Collate(e.Persona.Nombre, collation))
+                               .ThenBy(e => e.PersonaId)
+                        : query.OrderByDescending(e => EF.Functions.Collate(e.Persona.Apellido, collation))
+                               .ThenByDescending(e => EF.Functions.Collate(e.Persona.Nombre, collation))
+                               .ThenBy(e => e.PersonaId);
+
+                    break;
+
+                case "Dni":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(e => EF.Functions.Collate(e.Persona.Dni, collation))
+                               .ThenBy(e => e.PersonaId)
+                        : query.OrderByDescending(e => EF.Functions.Collate(e.Persona.Dni, collation))
+                               .ThenBy(e => e.PersonaId);
+
+                    break;
+
+                case "Cuil":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(e => EF.Functions.Collate(e.Persona.Cuil, collation))
+                               .ThenBy(e => e.PersonaId)
+                        : query.OrderByDescending(e => EF.Functions.Collate(e.Persona.Cuil, collation))
+                               .ThenBy(e => e.PersonaId);
+
+                    break;
+
+                case "Telefono":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(e => EF.Functions.Collate(e.Persona.Telefono, collation))
+                               .ThenBy(e => e.PersonaId)
+                        : query.OrderByDescending(e => EF.Functions.Collate(e.Persona.Telefono, collation))
+                               .ThenBy(e => e.PersonaId);
+
+                    break;
+
+                case "Telefono2":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(e => EF.Functions.Collate(e.Persona.Telefono2, collation))
+                               .ThenBy(e => e.PersonaId)
+                        : query.OrderByDescending(e => EF.Functions.Collate(e.Persona.Telefono2, collation))
+                               .ThenBy(e => e.PersonaId);
+
+                    break;
+
+                case "Email":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(e => EF.Functions.Collate(e.Persona.Email, collation))
+                               .ThenBy(e => e.PersonaId)
+                        : query.OrderByDescending(e => EF.Functions.Collate(e.Persona.Email, collation))
+                               .ThenBy(e => e.PersonaId);
+
+                    break;
+
+                case "Direccion":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(e => EF.Functions.Collate(e.Persona.Direccion, collation))
+                               .ThenBy(e => e.PersonaId)
+                        : query.OrderByDescending(e => EF.Functions.Collate(e.Persona.Direccion, collation))
+                               .ThenBy(e => e.PersonaId);
+
+                    break;
+
+                case "FechaNacimiento":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(e => e.Persona.FechaNacimiento)
+                               .ThenBy(e => e.PersonaId)
+                        : query.OrderByDescending(e => e.Persona.FechaNacimiento)
+                               .ThenBy(e => e.PersonaId);
+
+                    break;
+
+                case "Legajo":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(e => e.Legajo)
+                               .ThenBy(e => e.PersonaId)
+                        : query.OrderByDescending(e => e.Legajo)
+                               .ThenBy(e => e.PersonaId);
+
+                    break;
+
+                case "FechaIngreso":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(e => e.FechaIngreso)
+                               .ThenBy(e => e.PersonaId)
+                        : query.OrderByDescending(e => e.FechaIngreso)
+                               .ThenBy(e => e.PersonaId);
+
+                    break;
+
+                case "FechaEgreso":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(e => e.FechaEgreso)
+                               .ThenBy(e => e.PersonaId)
+                        : query.OrderByDescending(e => e.FechaEgreso)
+                               .ThenBy(e => e.PersonaId);
+
+                    break;
+
+                case "Estado":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(e => e.Estado)
+                               .ThenBy(e => e.PersonaId)
+                        : query.OrderByDescending(e => e.Estado)
+                               .ThenBy(e => e.PersonaId);
+
+                    break;
+
+                case "EstadoDescripcion":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(e =>
+                            e.Estado == (int)EstadoEmpleado.Habilitado ? "Habilitado" :
+                            e.Estado == (int)EstadoEmpleado.Inhablitado ? "Inhablitado" :
+                            e.Estado == (int)EstadoEmpleado.SinPass ? "SinPass" : "")
+                            .ThenBy(e => e.PersonaId)
+                        : query.OrderByDescending(e =>
+                            e.Estado == (int)EstadoEmpleado.Habilitado ? "Habilitado" :
+                            e.Estado == (int)EstadoEmpleado.Inhablitado ? "Inhablitado" :
+                            e.Estado == (int)EstadoEmpleado.SinPass ? "SinPass" : "")
+                            .ThenBy(e => e.PersonaId);
+
+                    break;
+
+                case "Username":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(e => EF.Functions.Collate(e.Username, collation))
+                               .ThenBy(e => e.PersonaId)
+                        : query.OrderByDescending(e => EF.Functions.Collate(e.Username, collation))
+                               .ThenBy(e => e.PersonaId);
+
+                    break;
+
+                case "Pass":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(e => e.Pass)
+                               .ThenBy(e => e.PersonaId)
+                        : query.OrderByDescending(e => e.Pass)
+                               .ThenBy(e => e.PersonaId);
+
+                    break;
+
+                case "UsuarioEstaHabilitado":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(e => e.UsuarioEstaHabilitado)
+                               .ThenBy(e => e.PersonaId)
+                        : query.OrderByDescending(e => e.UsuarioEstaHabilitado)
+                               .ThenBy(e => e.PersonaId);
+
+                    break;
+
+                case "EstaEliminado":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(e => e.Persona.EstaEliminado)
+                               .ThenBy(e => e.PersonaId)
+                        : query.OrderByDescending(e => e.Persona.EstaEliminado)
+                               .ThenBy(e => e.PersonaId);
+
+                    break;
+
+                default:
+
+                    // Orden predeterminado original.
+                    query = query
+                        .OrderBy(e => e.Persona.Apellido)
+                        .ThenBy(e => e.Persona.Nombre)
+                        .ThenBy(e => e.PersonaId);
+
+                    break;
+            }
 
             // =========================================================
             // 📦 DATA

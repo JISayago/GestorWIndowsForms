@@ -261,8 +261,59 @@ namespace Servicios.LogicaNegocio.Empleado.Rol
             if (filtros.Page < 1)
                 filtros.Page = 1;
 
-            // 🔽 ORDEN
-            query = query.OrderBy(x => x.Nombre);
+            // =========================================================
+            // 🔽 ORDENAMIENTO GLOBAL
+            // =========================================================
+
+            switch (filtros.OrdenarPor)
+            {
+                case "RolId":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(x => x.RolId)
+                        : query.OrderByDescending(x => x.RolId);
+
+                    break;
+
+                case "Nombre":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(x => EF.Functions.Collate(x.Nombre, collation))
+                               .ThenBy(x => x.RolId)
+                        : query.OrderByDescending(x => EF.Functions.Collate(x.Nombre, collation))
+                               .ThenBy(x => x.RolId);
+
+                    break;
+
+                case "CodigoRol":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(x => EF.Functions.Collate(x.CodigoRol, collation))
+                               .ThenBy(x => x.RolId)
+                        : query.OrderByDescending(x => EF.Functions.Collate(x.CodigoRol, collation))
+                               .ThenBy(x => x.RolId);
+
+                    break;
+
+                case "DetalleRol":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(x => EF.Functions.Collate(x.DetalleRol, collation))
+                               .ThenBy(x => x.RolId)
+                        : query.OrderByDescending(x => EF.Functions.Collate(x.DetalleRol, collation))
+                               .ThenBy(x => x.RolId);
+
+                    break;
+
+                default:
+
+                    // Orden predeterminado original.
+                    query = query
+                        .OrderBy(x => x.Nombre)
+                        .ThenBy(x => x.RolId);
+
+                    break;
+            }
 
             // 📄 DATA
             var data = query

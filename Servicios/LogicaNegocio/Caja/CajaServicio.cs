@@ -325,10 +325,139 @@ namespace Servicios.LogicaNegocio.Caja
                 filtros.Page = 1;
 
             // =========================================================
-            // 📌 ORDEN
+            // 📌 ORDENAMIENTO GLOBAL
+            // Se aplica antes de la paginación.
             // =========================================================
 
-            query = query.OrderByDescending(c => c.FechaInicio);
+            switch (filtros.OrdenarPor)
+            {
+                case "FechaInicio":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(c => c.FechaInicio)
+                               .ThenBy(c => c.CajaId)
+                        : query.OrderByDescending(c => c.FechaInicio)
+                               .ThenBy(c => c.CajaId);
+
+                    break;
+
+                case "FechaFin":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(c => c.FechaFin)
+                               .ThenBy(c => c.CajaId)
+                        : query.OrderByDescending(c => c.FechaFin)
+                               .ThenBy(c => c.CajaId);
+
+                    break;
+
+                case "SaldoInicial":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(c => c.SaldoInicial)
+                               .ThenBy(c => c.CajaId)
+                        : query.OrderByDescending(c => c.SaldoInicial)
+                               .ThenBy(c => c.CajaId);
+
+                    break;
+
+                case "SaldoActual":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(c => c.SaldoActual)
+                               .ThenBy(c => c.CajaId)
+                        : query.OrderByDescending(c => c.SaldoActual)
+                               .ThenBy(c => c.CajaId);
+
+                    break;
+
+                case "TotalIngresos":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(c => c.TotalIngresos)
+                               .ThenBy(c => c.CajaId)
+                        : query.OrderByDescending(c => c.TotalIngresos)
+                               .ThenBy(c => c.CajaId);
+
+                    break;
+
+                case "TotalEgresos":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(c => c.TotalEgresos)
+                               .ThenBy(c => c.CajaId)
+                        : query.OrderByDescending(c => c.TotalEgresos)
+                               .ThenBy(c => c.CajaId);
+
+                    break;
+
+                case "BalanceFinal":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(c => c.BalanceFinal)
+                               .ThenBy(c => c.CajaId)
+                        : query.OrderByDescending(c => c.BalanceFinal)
+                               .ThenBy(c => c.CajaId);
+
+                    break;
+
+                case "EstaCerrada":
+
+                case "Estado":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(c => c.EstaCerrada)
+                               .ThenBy(c => c.CajaId)
+                        : query.OrderByDescending(c => c.EstaCerrada)
+                               .ThenBy(c => c.CajaId);
+
+                    break;
+
+                case "NombreEmpleadoApertura":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(c =>
+                            context.Empleados
+                                .Where(e => e.PersonaId == c.EmpleadoApertura)
+                                .Select(e => e.Username)
+                                .FirstOrDefault())
+                            .ThenBy(c => c.CajaId)
+                        : query.OrderByDescending(c =>
+                            context.Empleados
+                                .Where(e => e.PersonaId == c.EmpleadoApertura)
+                                .Select(e => e.Username)
+                                .FirstOrDefault())
+                            .ThenBy(c => c.CajaId);
+
+                    break;
+
+                case "NombreEmpleadoCierre":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(c =>
+                            context.Empleados
+                                .Where(e => e.PersonaId == c.EmpleadoCierre)
+                                .Select(e => e.Username)
+                                .FirstOrDefault())
+                            .ThenBy(c => c.CajaId)
+                        : query.OrderByDescending(c =>
+                            context.Empleados
+                                .Where(e => e.PersonaId == c.EmpleadoCierre)
+                                .Select(e => e.Username)
+                                .FirstOrDefault())
+                            .ThenBy(c => c.CajaId);
+
+                    break;
+
+                default:
+
+                    // Orden predeterminado original.
+                    query = query
+                        .OrderByDescending(c => c.FechaInicio)
+                        .ThenByDescending(c => c.CajaId);
+
+                    break;
+            }
 
             // =========================================================
             // 📦 TRAER DATA BASE (SIN EMPLEADOS)

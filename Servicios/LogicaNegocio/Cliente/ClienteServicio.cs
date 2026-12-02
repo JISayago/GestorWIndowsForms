@@ -235,6 +235,7 @@ namespace Servicios.LogicaNegocio.Cliente
         {
             using var context = new GestorContextDBFactory().CreateDbContext(null);
             string collation = "Latin1_General_CI_AI";
+
             var query = context.Cliente
                 .AsNoTracking()
                 .Include(c => c.Persona)
@@ -246,8 +247,8 @@ namespace Servicios.LogicaNegocio.Cliente
             // =========================================================
 
             bool hayFiltroEstado =
-     filtros.Filtro2 != null &&
-     !string.IsNullOrWhiteSpace(filtros.Filtro2.ToString());
+                filtros.Filtro2 != null &&
+                !string.IsNullOrWhiteSpace(filtros.Filtro2.ToString());
 
             // 👉 HISTÓRICO
             if (filtros.Bool2)
@@ -325,7 +326,7 @@ namespace Servicios.LogicaNegocio.Cliente
 
                     case TipoFiltroCliente.Baja:
                         query = query.Where(c =>
-                          c.Estado == (int)Helpers.Cliente.EstadoCliente.Baja);
+                            c.Estado == (int)Helpers.Cliente.EstadoCliente.Baja);
                         break;
 
                     case TipoFiltroCliente.Inhabilitado:
@@ -406,11 +407,212 @@ namespace Servicios.LogicaNegocio.Cliente
                 filtros.Page = 1;
 
             // =========================================================
+            // 📌 ORDENAMIENTO GLOBAL
+            // =========================================================
+
+            switch (filtros.OrdenarPor)
+            {
+                case "PersonaId":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(c => c.PersonaId)
+                        : query.OrderByDescending(c => c.PersonaId);
+
+                    break;
+
+                case "NumeroCliente":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(c => EF.Functions.Collate(c.NumeroCliente, collation))
+                               .ThenBy(c => c.PersonaId)
+                        : query.OrderByDescending(c => EF.Functions.Collate(c.NumeroCliente, collation))
+                               .ThenBy(c => c.PersonaId);
+
+                    break;
+
+                case "Nombre":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(c => EF.Functions.Collate(c.Persona.Nombre, collation))
+                               .ThenBy(c => c.Persona.Apellido)
+                               .ThenBy(c => c.PersonaId)
+                        : query.OrderByDescending(c => EF.Functions.Collate(c.Persona.Nombre, collation))
+                               .ThenBy(c => c.PersonaId);
+
+                    break;
+
+                case "Apellido":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(c => EF.Functions.Collate(c.Persona.Apellido, collation))
+                               .ThenBy(c => c.Persona.Nombre)
+                               .ThenBy(c => c.PersonaId)
+                        : query.OrderByDescending(c => EF.Functions.Collate(c.Persona.Apellido, collation))
+                               .ThenBy(c => c.PersonaId);
+
+                    break;
+
+                case "ApyNom":
+                case "NombreCompleto":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(c => EF.Functions.Collate(c.Persona.Apellido, collation))
+                               .ThenBy(c => EF.Functions.Collate(c.Persona.Nombre, collation))
+                               .ThenBy(c => c.PersonaId)
+                        : query.OrderByDescending(c => EF.Functions.Collate(c.Persona.Apellido, collation))
+                               .ThenBy(c => EF.Functions.Collate(c.Persona.Nombre, collation))
+                               .ThenBy(c => c.PersonaId);
+
+                    break;
+
+                case "Dni":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(c => EF.Functions.Collate(c.Persona.Dni, collation))
+                               .ThenBy(c => c.PersonaId)
+                        : query.OrderByDescending(c => EF.Functions.Collate(c.Persona.Dni, collation))
+                               .ThenBy(c => c.PersonaId);
+
+                    break;
+
+                case "Cuil":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(c => EF.Functions.Collate(c.Persona.Cuil, collation))
+                               .ThenBy(c => c.PersonaId)
+                        : query.OrderByDescending(c => EF.Functions.Collate(c.Persona.Cuil, collation))
+                               .ThenBy(c => c.PersonaId);
+
+                    break;
+
+                case "Telefono":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(c => EF.Functions.Collate(c.Persona.Telefono, collation))
+                               .ThenBy(c => c.PersonaId)
+                        : query.OrderByDescending(c => EF.Functions.Collate(c.Persona.Telefono, collation))
+                               .ThenBy(c => c.PersonaId);
+
+                    break;
+
+                case "Telefono2":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(c => EF.Functions.Collate(c.Persona.Telefono2, collation))
+                               .ThenBy(c => c.PersonaId)
+                        : query.OrderByDescending(c => EF.Functions.Collate(c.Persona.Telefono2, collation))
+                               .ThenBy(c => c.PersonaId);
+
+                    break;
+
+                case "Email":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(c => EF.Functions.Collate(c.Persona.Email, collation))
+                               .ThenBy(c => c.PersonaId)
+                        : query.OrderByDescending(c => EF.Functions.Collate(c.Persona.Email, collation))
+                               .ThenBy(c => c.PersonaId);
+
+                    break;
+
+                case "Direccion":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(c => EF.Functions.Collate(c.Persona.Direccion, collation))
+                               .ThenBy(c => c.PersonaId)
+                        : query.OrderByDescending(c => EF.Functions.Collate(c.Persona.Direccion, collation))
+                               .ThenBy(c => c.PersonaId);
+
+                    break;
+
+                case "FechaNacimiento":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(c => c.Persona.FechaNacimiento)
+                               .ThenBy(c => c.PersonaId)
+                        : query.OrderByDescending(c => c.Persona.FechaNacimiento)
+                               .ThenBy(c => c.PersonaId);
+
+                    break;
+
+                case "FechaAlta":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(c => c.FechaAlta)
+                               .ThenBy(c => c.PersonaId)
+                        : query.OrderByDescending(c => c.FechaAlta)
+                               .ThenBy(c => c.PersonaId);
+
+                    break;
+
+                case "FechaBaja":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(c => c.FechaBaja)
+                               .ThenBy(c => c.PersonaId)
+                        : query.OrderByDescending(c => c.FechaBaja)
+                               .ThenBy(c => c.PersonaId);
+
+                    break;
+
+                case "Estado":
+                case "EstadoDescripcion":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(c => c.Estado)
+                               .ThenBy(c => c.PersonaId)
+                        : query.OrderByDescending(c => c.Estado)
+                               .ThenBy(c => c.PersonaId);
+
+                    break;
+
+                case "CuentaCorrienteId":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(c => c.CuentaCorrienteId)
+                               .ThenBy(c => c.PersonaId)
+                        : query.OrderByDescending(c => c.CuentaCorrienteId)
+                               .ThenBy(c => c.PersonaId);
+
+                    break;
+
+                case "EstadoCtaCte":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(c => c.CuentaCorriente != null
+                            ? (int)c.CuentaCorriente.EstadoCuentaCorriente
+                            : -1)
+                            .ThenBy(c => c.PersonaId)
+                        : query.OrderByDescending(c => c.CuentaCorriente != null
+                            ? (int)c.CuentaCorriente.EstadoCuentaCorriente
+                            : -1)
+                            .ThenBy(c => c.PersonaId);
+
+                    break;
+
+                case "EstaEliminado":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(c => c.Persona.EstaEliminado)
+                               .ThenBy(c => c.PersonaId)
+                        : query.OrderByDescending(c => c.Persona.EstaEliminado)
+                               .ThenBy(c => c.PersonaId);
+
+                    break;
+
+                default:
+
+                    // Orden predeterminado original.
+                    query = query.OrderBy(c => c.PersonaId);
+
+                    break;
+            }
+
+            // =========================================================
             // 📦 DATA
             // =========================================================
 
             var data = query
-                .OrderBy(c => c.PersonaId)
                 .Skip((filtros.Page - 1) * filtros.PageSize)
                 .Take(filtros.PageSize)
                 .Select(c => new ClienteDTO
@@ -419,7 +621,6 @@ namespace Servicios.LogicaNegocio.Cliente
 
                     Nombre = c.Persona.Nombre,
                     Apellido = c.Persona.Apellido,
-                    
 
                     Dni = c.Persona.Dni,
                     Cuil = c.Persona.Cuil,
@@ -443,7 +644,9 @@ namespace Servicios.LogicaNegocio.Cliente
 
                     CuentaCorrienteId = c.CuentaCorrienteId,
 
-                    EstadoCtaCte = c.CuentaCorriente != null  ? (int)c.CuentaCorriente.EstadoCuentaCorriente : -1
+                    EstadoCtaCte = c.CuentaCorriente != null
+                        ? (int)c.CuentaCorriente.EstadoCuentaCorriente
+                        : -1
                 })
                 .ToList();
 

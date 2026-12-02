@@ -415,10 +415,139 @@ namespace Servicios.LogicaNegocio.CuentaCorriente
                 filtros.Page = 1;
 
             // =========================================================
-            // 📌 ORDEN (CLAVE)
+            // 📌 ORDENAMIENTO GLOBAL
             // =========================================================
 
-            query = query.OrderBy(x => x.FechaVencimiento ?? DateTime.MaxValue);
+            switch (filtros.OrdenarPor)
+            {
+                case "CuentaCorrienteId":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(x => x.CuentaCorrienteId)
+                        : query.OrderByDescending(x => x.CuentaCorrienteId);
+
+                    break;
+
+                case "NombreCuentaCorriente":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(x => EF.Functions.Collate(x.NombreCuentaCorriente, collation))
+                               .ThenBy(x => x.CuentaCorrienteId)
+                        : query.OrderByDescending(x => EF.Functions.Collate(x.NombreCuentaCorriente, collation))
+                               .ThenBy(x => x.CuentaCorrienteId);
+
+                    break;
+
+                case "Saldo":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(x => x.Saldo)
+                               .ThenBy(x => x.CuentaCorrienteId)
+                        : query.OrderByDescending(x => x.Saldo)
+                               .ThenBy(x => x.CuentaCorrienteId);
+
+                    break;
+
+                case "LimiteDeuda":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(x => x.LimiteDeuda)
+                               .ThenBy(x => x.CuentaCorrienteId)
+                        : query.OrderByDescending(x => x.LimiteDeuda)
+                               .ThenBy(x => x.CuentaCorrienteId);
+
+                    break;
+
+                case "LimiteDeudaActivo":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(x => x.LimiteDeudaActivo)
+                               .ThenBy(x => x.CuentaCorrienteId)
+                        : query.OrderByDescending(x => x.LimiteDeudaActivo)
+                               .ThenBy(x => x.CuentaCorrienteId);
+
+                    break;
+
+                case "FechaVencimiento":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(x => x.FechaVencimiento ?? DateTime.MaxValue)
+                               .ThenBy(x => x.CuentaCorrienteId)
+                        : query.OrderByDescending(x => x.FechaVencimiento)
+                               .ThenBy(x => x.CuentaCorrienteId);
+
+                    break;
+
+                case "EstadoCtaCte":
+                case "EstadoCuentaCorriente":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(x => x.EstadoCuentaCorriente)
+                               .ThenBy(x => x.CuentaCorrienteId)
+                        : query.OrderByDescending(x => x.EstadoCuentaCorriente)
+                               .ThenBy(x => x.CuentaCorrienteId);
+
+                    break;
+
+                case "FechaActivacion":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(x => x.FechaActivacion)
+                               .ThenBy(x => x.CuentaCorrienteId)
+                        : query.OrderByDescending(x => x.FechaActivacion)
+                               .ThenBy(x => x.CuentaCorrienteId);
+
+                    break;
+
+                case "FechaCreacion":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(x => x.FechaCreacion)
+                               .ThenBy(x => x.CuentaCorrienteId)
+                        : query.OrderByDescending(x => x.FechaCreacion)
+                               .ThenBy(x => x.CuentaCorrienteId);
+
+                    break;
+
+                case "ConDeuda":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(x => x.ConDeuda)
+                               .ThenBy(x => x.CuentaCorrienteId)
+                        : query.OrderByDescending(x => x.ConDeuda)
+                               .ThenBy(x => x.CuentaCorrienteId);
+
+                    break;
+
+                case "CantidadMesesVencimiento":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(x => x.CantidadMesesVencimiento)
+                               .ThenBy(x => x.CuentaCorrienteId)
+                        : query.OrderByDescending(x => x.CantidadMesesVencimiento)
+                               .ThenBy(x => x.CuentaCorrienteId);
+
+                    break;
+
+                case "TipoVencimiento":
+
+                    query = filtros.Ascendente
+                        ? query.OrderBy(x => x.TipoVencimiento)
+                               .ThenBy(x => x.CuentaCorrienteId)
+                        : query.OrderByDescending(x => x.TipoVencimiento)
+                               .ThenBy(x => x.CuentaCorrienteId);
+
+                    break;
+
+                default:
+
+                    // Orden predeterminado original.
+                    query = query
+                        .OrderBy(x => x.FechaVencimiento ?? DateTime.MaxValue)
+                        .ThenBy(x => x.CuentaCorrienteId);
+
+                    break;
+            }
 
             // =========================================================
             // 📄 DATA
