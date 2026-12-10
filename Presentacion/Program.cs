@@ -456,6 +456,8 @@ namespace Presentacion
                 List<VentaDTO> ventas = null;
 
 
+                Exception? errorCarga = null;
+
                 using (var pantallaCarga =
                        new PantallaCargaEspera(
                            "Preparando todo lo necesario..."))
@@ -468,14 +470,17 @@ namespace Presentacion
                                 new Progress<(int, string)>(
                                     p =>
                                     {
-                                        pantallaCarga.SetProgress(
-                                            p.Item1);
+                                        LogInicio.Escribir($"Progreso {p.Item1}% - {p.Item2}");
 
                                         pantallaCarga.SetMensaje(
                                             p.Item2);
+
+                                        pantallaCarga.SetProgress(
+                                            p.Item1);
                                     });
 
 
+                            // Se corre en el pool; el await vuelve al hilo de UI.
                             await Task.Run(() =>
                             {
                                 inicializador.InicializadorDatos(
@@ -504,20 +509,34 @@ namespace Presentacion
                         }
                         catch (Exception ex)
                         {
-                            MessageBox.Show(
-                                ex.Message,
-                                "Error",
-                                MessageBoxButtons.OK,
-                                MessageBoxIcon.Error);
+                            // No mostrar el MessageBox acá: la pantalla de carga es
+                            // TopMost y el mensaje puede quedar tapado, dejando la
+                            // app "colgada". Se muestra después de cerrarla.
+                            errorCarga = ex;
                         }
                         finally
                         {
-                            pantallaCarga.Close();
+                            if (!pantallaCarga.IsDisposed)
+                                pantallaCarga.Close();
                         }
                     };
 
 
                     Application.Run(pantallaCarga);
+                }
+
+                if (errorCarga != null)
+                {
+                    LogInicio.Escribir("Error en la carga inicial", errorCarga);
+
+                    MessageBox.Show(
+                        "No se pudieron cargar los datos iniciales:\n\n" +
+                        errorCarga.Message,
+                        "Error",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Error);
+
+                    return;
                 }
 
 

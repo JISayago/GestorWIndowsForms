@@ -65,7 +65,7 @@ namespace Servicios.Helpers.DatosObligatorios
 
                 // 🔥 NUEVO BLOQUE (lo importante para vos)
                 progress?.Report((80, "Cargando datos de pantalla principal..."));
-                InicializarDatosPantallaPrincipal();
+                InicializarDatosPantallaPrincipal(progress);
 
                 progress?.Report((100, "Finalizando..."));
 
@@ -79,10 +79,10 @@ namespace Servicios.Helpers.DatosObligatorios
         }
 
         // 🔥 NUEVO MÉTODO
-        private void InicializarDatosPantallaPrincipal()
+        private void InicializarDatosPantallaPrincipal(IProgress<(int progreso, string mensaje)> progress = null)
         {
             var datos = new DatosPantallaPrincipal();
-            datos.Inicializar(personaId, cajaId);
+            datos.Inicializar(personaId, cajaId, (p, m) => progress?.Report((p, m)));
 
             DatosPantallaPrincipal = datos.DPantallaPrincipal;
 

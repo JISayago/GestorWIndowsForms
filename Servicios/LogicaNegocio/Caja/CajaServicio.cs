@@ -667,7 +667,7 @@ namespace Servicios.LogicaNegocio.Caja
 
         public CajaDTO ObtenerCajaAbierta(long? cajaId)
         {
-            var context = new AccesoDatos.GestorContextDBFactory().CreateDbContext(null);
+            using var context = new AccesoDatos.GestorContextDBFactory().CreateDbContext(null);
             var caja = context.Cajas
                 .Where(c => !c.EstaCerrada && c.CajaId == cajaId)
                 .OrderByDescending(c => c.FechaInicio)

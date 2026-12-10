@@ -82,11 +82,14 @@ namespace Presentacion
 
         public void SetMensaje(string mensaje)
         {
+            if (IsDisposed) return;
             lblMensaje.Text = mensaje;
         }
 
         public void SetProgress(int value)
         {
+            if (IsDisposed) return;
+
             if (value < 0) value = 0;
             if (value > 100) value = 100;
 
@@ -94,7 +97,13 @@ namespace Presentacion
             barraProgreso.Width = (anchoTotal * value) / 100;
 
             lblPorcentaje.Text = $"{value}%";
-            Application.DoEvents();
+
+            // OJO: no usar Application.DoEvents() acá. Este método se invoca desde
+            // callbacks de Progress<T> (ya en el hilo de UI) y DoEvents re-entra al
+            // loop de mensajes: procesa otros callbacks/continuaciones del await
+            // anidados y puede tragarse el WM_QUIT del Close(), dejando el
+            // Application.Run colgado. Update() repinta sin bombear mensajes.
+            Update();
         }
 
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)

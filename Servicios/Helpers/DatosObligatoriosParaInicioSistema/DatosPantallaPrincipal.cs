@@ -31,10 +31,12 @@ public class DatosPantallaPrincipal
         _ventaServicio = new VentaServicio();
     }
 
-    public void Inicializar(long usuarioId, long? cajaId)
+    public void Inicializar(long usuarioId, long? cajaId, Action<int, string>? reportar = null)
     {
         UsuarioId = usuarioId;
         CajaId = cajaId;
+
+        reportar?.Invoke(82, "Cargando datos del turno...");
 
         // 🔹 Datos principales
         DPantallaPrincipal = new ElementoDePanelesPantallaPrincipal
@@ -59,6 +61,8 @@ public class DatosPantallaPrincipal
             Bool1 = false // no eliminados
         };
 
+        reportar?.Invoke(88, "Cargando productos...");
+
         var resultadoProductos = _productoServicio.ObtenerProductos(filtroProductos);
 
         Productos = resultadoProductos.Items.ToList();
@@ -73,6 +77,8 @@ public class DatosPantallaPrincipal
             Bool1 = false, // no canceladas
             SinLimiteFecha = true // "Últimas Ventas": las más recientes, aunque tengan más de 2 meses
         };
+
+        reportar?.Invoke(94, "Cargando últimas ventas...");
 
         var resultadoVentas = _ventaServicio.ObtenerVentas(filtroVentas);
 
