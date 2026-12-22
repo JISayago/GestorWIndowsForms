@@ -20,8 +20,9 @@ namespace Servicios.LogicaNegocio.Movimiento.DTO
         /// <summary>Se guarda siempre en positivo; el signo lo da Tipo (Ingreso/Egreso).</summary>
         public decimal Monto { get; set; }
 
-        /// <summary>true = entra en el Libro de caja. Exige CajaId; si es false, CajaId debe ser null.</summary>
+        /// <summary>true = movió efectivo de la caja (entra en Movimientos de efectivo). No tiene que ver con CajaId: todo movimiento queda asociado a una caja.</summary>
         public bool AfectaCaja { get; set; }
+        /// <summary>Caja abierta en la que ocurre. Si no se indica, se usa la caja abierta actual; sin caja abierta no se puede registrar el movimiento.</summary>
         public long? CajaId { get; set; }
 
         public long? TipoPagoId { get; set; }

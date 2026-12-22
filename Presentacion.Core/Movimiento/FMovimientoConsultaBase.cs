@@ -8,6 +8,7 @@ using Servicios.LogicaNegocio.Movimiento.DTO;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Linq;
 using System.Windows.Forms;
 using TuProyecto.Presentacion;
 
@@ -121,6 +122,85 @@ namespace Presentacion.Core.Movimiento
                 destino.Operacion = op;
             else if (texto.StartsWith("TM_") && int.TryParse(texto.AsSpan(3), out var tm))
                 destino.Tipo = tm;
+        }
+
+        // ---- Combo de cajas (compartido por Movimientos de efectivo y Libro contable) -------
+
+        private ComboBox? _comboCajas;
+        private Label? _labelCajas;
+        private long? _cajaInicialId;
+        private bool _ultimaCajaPorDefecto;
+        private bool _cargandoCajas;
+
+        /// <summary>
+        /// Activa un combo con las cajas que corresponden al rango de fechas elegido (o las más recientes
+        /// si no hay rango). Cuando cambian las fechas, el combo se recarga solo.
+        /// </summary>
+        /// <param name="ultimaPorDefecto">Sin rango de fechas: true = abre en la caja más reciente, false = en "Todas las cajas".</param>
+        protected void ActivarComboCajas(ComboBox combo, Label label, long? cajaInicialId, bool ultimaPorDefecto)
+        {
+            _comboCajas = combo;
+            _labelCajas = label;
+            _cajaInicialId = cajaInicialId;
+            _ultimaCajaPorDefecto = ultimaPorDefecto;
+
+            CargarComboCajas(cajaInicialId?.ToString());
+
+            // El rango de fechas también acota qué cajas aparecen en el combo.
+            dtpDesde.ValueChanged += (_, __) => RecargarCajasPorFechas();
+            dtpHasta.ValueChanged += (_, __) => RecargarCajasPorFechas();
+            chkUsarFecha.CheckedChanged += (_, __) => RecargarCajasPorFechas();
+            chkUsarRango.CheckedChanged += (_, __) => RecargarCajasPorFechas();
+        }
+
+        protected override void ActivarRecargaCmbPorFechas() => RecargarCajasPorFechas();
+
+        private void CargarComboCajas(string? seleccionPrevia)
+        {
+            if (_comboCajas == null)
+                return;
+
+            var desde = ObtenerFechaDesdeUI();
+            var hasta = ObtenerFechaHastaUI();
+            bool hayRango = desde.HasValue || hasta.HasValue;
+
+            var cajas = new List<OpcionFiltro> { OpcionTodos("Todas las cajas") };
+            cajas.AddRange(_consultaServicio
+                .ObtenerCajasParaFiltro(desde, hasta, _cajaInicialId)
+                .Select(c => new OpcionFiltro { Texto = c.Texto, Valor = c.Id.ToString() }));
+
+            _cargandoCajas = true;
+            try
+            {
+                ActivarCombo(_comboCajas, _labelCajas!, cajas, "Texto", "Valor", "Caja");
+
+                if (!string.IsNullOrEmpty(seleccionPrevia) && cajas.Any(c => c.Valor?.ToString() == seleccionPrevia))
+                    _comboCajas.SelectedValue = seleccionPrevia;
+                else
+                    // Con rango: todas las cajas del rango. Sin rango: la más reciente (normalmente la abierta) o todas.
+                    _comboCajas.SelectedIndex = _ultimaCajaPorDefecto && !hayRango && cajas.Count > 1 ? 1 : 0;
+            }
+            finally
+            {
+                _cargandoCajas = false;
+            }
+        }
+
+        private void RecargarCajasPorFechas()
+        {
+            if (_cargandoCajas || _comboCajas == null || !_comboCajas.Enabled)
+                return;
+
+            var anterior = _comboCajas.SelectedValue?.ToString();
+
+            CargarComboCajas(anterior);
+
+            // Si la caja que estaba elegida quedó fuera del rango, el contenido de la grilla cambió: se refresca.
+            if (!string.Equals(anterior, _comboCajas.SelectedValue?.ToString(), StringComparison.Ordinal))
+            {
+                paginaActual = 1;
+                RefrescarGrilla();
+            }
         }
 
         // ---- Datos -------------------------------------------------------------------------

@@ -30,8 +30,8 @@ namespace Servicios.LogicaNegocio.Movimiento
     {
         // =====================================================================
         // ALTA DE MOVIMIENTOS (punto único)
-        // Reglas: monto siempre positivo, número único, CajaId solo si AfectaCaja,
-        // MovimientoOrigenId solo en reversas. No abre transacciones ni guarda:
+        // Reglas: monto siempre positivo, número único, caja abierta obligatoria (CajaId en todos
+        // los movimientos; AfectaCaja indica si movió efectivo), MovimientoOrigenId solo en reversas. No abre transacciones ni guarda:
         // el que llama es dueño del contexto, de la transacción y de SaveChanges.
         // =====================================================================
 
@@ -51,11 +51,9 @@ namespace Servicios.LogicaNegocio.Movimiento
             if (monto == 0)
                 return null;
 
-            if (datos.AfectaCaja && !datos.CajaId.HasValue)
-                throw new Exception("Un movimiento que afecta la caja debe indicar la caja.");
-
-            if (!datos.AfectaCaja && datos.CajaId.HasValue)
-                throw new Exception("Un movimiento que no afecta la caja no debe indicar una caja.");
+            // Regla de caja: TODO movimiento ocurre con una caja abierta y queda asociado a ella,
+            // afecte o no al efectivo (AfectaCaja solo dice si movió plata de la caja).
+            var cajaId = ObtenerCajaAbiertaObligatoria(context, datos.CajaId);
 
             if (datos.MovimientoOrigenId.HasValue)
                 ValidarReversa(context, datos);
@@ -70,7 +68,7 @@ namespace Servicios.LogicaNegocio.Movimiento
                 TipoEntidad = (int)datos.Entidad,
                 EntidadId = datos.EntidadId,
                 AfectaCaja = datos.AfectaCaja,
-                CajaId = datos.CajaId,
+                CajaId = cajaId,
                 TipoPagoId = datos.TipoPagoId,
                 MovimientoOrigenId = datos.MovimientoOrigenId,
                 Detalle = string.IsNullOrWhiteSpace(datos.Detalle) ? null : datos.Detalle.Trim()
@@ -78,6 +76,28 @@ namespace Servicios.LogicaNegocio.Movimiento
 
             context.Movimientos.Add(movimiento);
             return movimiento;
+        }
+
+        /// <summary>
+        /// Devuelve la caja con la que se registra el movimiento. Si el llamador indicó una, tiene que estar abierta;
+        /// si no indicó ninguna, se usa la caja abierta actual. Sin caja abierta no se puede registrar nada.
+        /// </summary>
+        private static long ObtenerCajaAbiertaObligatoria(GestorContextDB context, long? cajaIdIndicada)
+        {
+            // Un id 0 o negativo equivale a "sin caja" (algunos flujos viejos pasaban 0).
+            var cajaId = cajaIdIndicada.HasValue && cajaIdIndicada.Value > 0 ? cajaIdIndicada : null;
+
+            var abierta = context.Cajas
+                .AsNoTracking()
+                .Where(c => !c.EstaCerrada && (cajaId == null || c.CajaId == cajaId))
+                .OrderByDescending(c => c.FechaInicio)
+                .Select(c => (long?)c.CajaId)
+                .FirstOrDefault();
+
+            if (!abierta.HasValue)
+                throw new CajaCerradaException();
+
+            return abierta.Value;
         }
 
         private static void ValidarReversa(GestorContextDB context, NuevoMovimiento datos)
@@ -231,7 +251,7 @@ namespace Servicios.LogicaNegocio.Movimiento
                 EntidadId = gastoId,
                 Monto = monto,
                 AfectaCaja = afectaCaja,
-                CajaId = afectaCaja ? cajaId : null,
+                CajaId = cajaId,
                 TipoPagoId = ObtenerTipoPagoId(context, tipoPago)
             });
         }
@@ -249,7 +269,7 @@ namespace Servicios.LogicaNegocio.Movimiento
                 EntidadId = entidadId,
                 Monto = original.Monto,
                 AfectaCaja = original.AfectaCaja,
-                CajaId = original.AfectaCaja ? cajaId : null,
+                CajaId = cajaId,
                 TipoPagoId = original.TipoPagoId,
                 MovimientoOrigenId = original.MovimientoId
             });
@@ -270,8 +290,8 @@ namespace Servicios.LogicaNegocio.Movimiento
             if (originales.Count == 0)
                 return false;
 
-            if (!cajaId.HasValue)
-                throw new Exception("No hay una caja abierta. Abrí una caja para devolver el dinero de la cancelación.");
+            if (!cajaId.HasValue || cajaId.Value <= 0)
+                throw new CajaCerradaException("No hay una caja abierta. Abrí una caja para registrar la cancelación.");
 
             var efectivoADevolver = originales
                 .Where(m => m.TipoPago != null && m.TipoPago.NumeroReferencia == (int)TipoDePago.Efectivo)

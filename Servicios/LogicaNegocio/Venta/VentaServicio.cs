@@ -55,8 +55,8 @@ namespace Servicios.LogicaNegocio.Venta
 
                 var esCancelacion = ventaDto.Estado == (int)EstadoVenta.CancelacionVenta;
 
-                // Una cancelación sin dinero que devolver (ej. todo en cuenta corriente) no necesita caja abierta.
-                var cajaId = ObtenerCajaAbierta(context, esCancelacion, montos.MontoCaja) ?? 0;
+                // Sin caja abierta no se registra nada (tampoco cancelaciones 100% cuenta corriente).
+                var cajaId = ObtenerCajaAbierta(context, esCancelacion);
 
                 GenerarNumeroVenta(context, ventaDto);
 
@@ -88,21 +88,18 @@ namespace Servicios.LogicaNegocio.Venta
                 throw;
             }
         }
-        private long? ObtenerCajaAbierta(GestorContextDB context, bool esCancelacion = false, decimal montoCaja = 0)
+        /// <summary>Toda venta o cancelación exige una caja abierta (no hay excepciones, ni siquiera si todo va a cuenta corriente).</summary>
+        private long ObtenerCajaAbierta(GestorContextDB context, bool esCancelacion = false)
         {
             var cajaServicio = new Caja.CajaServicio();
 
             var cajaId = cajaServicio.ObtenerIdDeUltimaCajaAbierta(context);
 
             if (cajaId.HasValue)
-                return cajaId;
+                return cajaId.Value;
 
-            // Cancelación sin dinero que devolver: se permite sin caja.
-            if (esCancelacion && montoCaja == 0)
-                return null;
-
-            throw new Exception(esCancelacion
-                ? "No hay una caja abierta. Abrí una caja para devolver el dinero de la cancelación."
+            throw new CajaCerradaException(esCancelacion
+                ? "No hay una caja abierta. Abrí una caja para registrar la cancelación."
                 : "No hay una caja abierta. No se puede registrar la venta.");
         }
         private void GenerarNumeroVenta(GestorContextDB context, VentaDTO ventaDto)
@@ -1743,9 +1740,9 @@ namespace Servicios.LogicaNegocio.Venta
                     Mensaje = "Venta cancelada y contraventa generada correctamente."
                 };
             }
-            catch (CajaSinEfectivoException ex)
+            catch (Exception ex) when (ex is CajaSinEfectivoException || ex is CajaCerradaException)
             {
-                // La caja no tiene efectivo para devolver: no es un error del sistema, es un aviso para el usuario.
+                // Sin caja abierta o sin efectivo para devolver: no es un error del sistema, es un aviso para el usuario.
                 transaction.Rollback();
 
                 return new EstadoOperacion

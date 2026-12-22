@@ -16,8 +16,7 @@ namespace Presentacion.Core.Movimiento
     /// </summary>
     public class FMovimientoLibroCaja : FMovimientoConsultaBase
     {
-        private long? _cajaInicialId;
-        private bool _cargandoCajas;
+        private readonly long? _cajaInicialId;
 
         public FMovimientoLibroCaja() : this(null)
         {
@@ -46,7 +45,8 @@ namespace Presentacion.Core.Movimiento
 
         protected override void ConfigurarFiltrosEspecificos()
         {
-            CargarComboCajas(seleccionPrevia: _cajaInicialId?.ToString());
+            // Abre en la caja más reciente (o la pedida); el rango de fechas acota qué cajas se ofrecen.
+            ActivarComboCajas(cbx1, lblcbx1, _cajaInicialId, ultimaPorDefecto: true);
 
             var tipos = new List<OpcionFiltro>
             {
@@ -65,62 +65,6 @@ namespace Presentacion.Core.Movimiento
 
             cbx2.SelectedIndex = 0;
             cbx3.SelectedIndex = 0;
-
-            // El rango de fechas también acota qué cajas aparecen en el combo.
-            dtpDesde.ValueChanged += (_, __) => RecargarCajasPorFechas();
-            dtpHasta.ValueChanged += (_, __) => RecargarCajasPorFechas();
-            chkUsarFecha.CheckedChanged += (_, __) => RecargarCajasPorFechas();
-            chkUsarRango.CheckedChanged += (_, __) => RecargarCajasPorFechas();
-        }
-
-        protected override void ActivarRecargaCmbPorFechas() => RecargarCajasPorFechas();
-
-        // ---- Combo de cajas ----------------------------------------------------------------
-
-        /// <summary>Arma el combo con las cajas que corresponden al rango de fechas elegido (o las más recientes).</summary>
-        private void CargarComboCajas(string? seleccionPrevia)
-        {
-            var desde = ObtenerFechaDesdeUI();
-            var hasta = ObtenerFechaHastaUI();
-            bool hayRango = desde.HasValue || hasta.HasValue;
-
-            var cajas = new List<OpcionFiltro> { OpcionTodos("Todas las cajas") };
-            cajas.AddRange(_consultaServicio
-                .ObtenerCajasParaFiltro(desde, hasta, _cajaInicialId)
-                .Select(c => new OpcionFiltro { Texto = c.Texto, Valor = c.Id.ToString() }));
-
-            _cargandoCajas = true;
-            try
-            {
-                ActivarCombo(cbx1, lblcbx1, cajas, "Texto", "Valor", "Caja");
-
-                if (!string.IsNullOrEmpty(seleccionPrevia) && cajas.Any(c => c.Valor?.ToString() == seleccionPrevia))
-                    cbx1.SelectedValue = seleccionPrevia;
-                else
-                    // Con rango: todas las cajas del rango. Sin rango: la caja más reciente (normalmente la abierta).
-                    cbx1.SelectedIndex = !hayRango && cajas.Count > 1 ? 1 : 0;
-            }
-            finally
-            {
-                _cargandoCajas = false;
-            }
-        }
-
-        private void RecargarCajasPorFechas()
-        {
-            if (_cargandoCajas || cbx1 == null || !cbx1.Enabled)
-                return;
-
-            var anterior = cbx1.SelectedValue?.ToString();
-
-            CargarComboCajas(anterior);
-
-            // Si la caja que estaba elegida quedó fuera del rango, el contenido de la grilla cambió: se refresca.
-            if (!string.Equals(anterior, cbx1.SelectedValue?.ToString(), StringComparison.Ordinal))
-            {
-                paginaActual = 1;
-                RefrescarGrilla();
-            }
         }
 
         protected override void AplicarFiltrosEspecificos(FiltroConsulta origen, FiltroMovimientos destino)

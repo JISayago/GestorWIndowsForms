@@ -19,6 +19,9 @@
         /// <summary>Valor del combo 3.</summary>
         public object Filtro3 { get; set; }
 
+        /// <summary>Valor del combo 4 (solo las consultas que lo activan).</summary>
+        public object Filtro4 { get; set; }
+
         /// <summary>Estado inicial del check 1 (null = no tocar).</summary>
         public bool? Bool1 { get; set; }
 

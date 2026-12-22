@@ -65,16 +65,18 @@ namespace Servicios.LogicaNegocio.Gasto
             var cajaServicio = new Caja.CajaServicio();
 
             TipoDePago tipo;
-            long? cajaId = null;
+
+            // Todo pago de gasto (incluso el que no sale de la caja) se registra con una caja abierta.
+            var cajaId = cajaServicio.ObtenerIdDeUltimaCajaAbierta(context);
+            if (!cajaId.HasValue)
+                return Error(origenPago == OrigenPagoGasto.Caja
+                    ? "Debe haber una caja abierta para pagar un gasto con dinero de la caja."
+                    : "Debe haber una caja abierta para registrar el pago de un gasto.");
 
             if (origenPago == OrigenPagoGasto.Caja)
             {
                 // Plata de la caja: siempre efectivo.
                 tipo = TipoDePago.Efectivo;
-
-                cajaId = cajaServicio.ObtenerIdDeUltimaCajaAbierta(context);
-                if (!cajaId.HasValue)
-                    return Error("Debe haber una caja abierta para pagar un gasto con dinero de la caja.");
 
                 var disponible = movimientoServicio.ObtenerEfectivoDisponible(context, cajaId.Value);
                 if (gasto.MontoTotal > disponible)
@@ -149,15 +151,13 @@ namespace Servicios.LogicaNegocio.Gasto
                     if (original != null)
                     {
                         var cajaServicio = new Caja.CajaServicio();
-                        long? cajaId = null;
 
-                        if (original.AfectaCaja)
-                        {
-                            // El dinero vuelve a la caja abierta actual.
-                            cajaId = cajaServicio.ObtenerIdDeUltimaCajaAbierta(context);
-                            if (!cajaId.HasValue)
-                                return Error("Debe haber una caja abierta para anular un gasto pagado con dinero de la caja.");
-                        }
+                        // La anulación queda registrada en la caja abierta actual (si el pago salió de la caja, el dinero vuelve a ella).
+                        var cajaId = cajaServicio.ObtenerIdDeUltimaCajaAbierta(context);
+                        if (!cajaId.HasValue)
+                            return Error(original.AfectaCaja
+                                ? "Debe haber una caja abierta para anular un gasto pagado con dinero de la caja."
+                                : "Debe haber una caja abierta para anular un gasto pagado.");
 
                         new MovimientoServicio().RegistrarReversa(
                             context,

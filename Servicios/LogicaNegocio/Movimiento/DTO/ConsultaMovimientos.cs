@@ -21,7 +21,7 @@ namespace Servicios.LogicaNegocio.Movimiento.DTO
         /// <summary>NumeroReferencia del tipo de pago (valor del enum TipoDePago).</summary>
         public int? TipoPago { get; set; }
 
-        /// <summary>Libro de caja: caja a consultar (con esto se calcula el saldo).</summary>
+        /// <summary>Caja a consultar. En Movimientos de efectivo calcula el saldo; en Libro contable muestra todo lo ocurrido en esa caja.</summary>
         public long? CajaId { get; set; }
 
         /// <summary>Cuenta corriente o gasto puntual (con la cuenta se calcula el saldo).</summary>

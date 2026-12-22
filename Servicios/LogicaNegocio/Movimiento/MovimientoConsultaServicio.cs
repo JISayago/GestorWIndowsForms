@@ -86,7 +86,19 @@ namespace Servicios.LogicaNegocio.Movimiento
             if (filtro.AfectaCaja.HasValue)
                 query = query.Where(m => m.AfectaCaja == filtro.AfectaCaja.Value);
 
-            return Consultar(context, query, filtro, aplicarVentana: true);
+            // Toda operación se registra con una caja abierta y queda asociada a ella (CajaId), afecte o no al efectivo:
+            // con una caja elegida se ve todo lo que pasó en ese turno. Una caja ya es un período en sí misma,
+            // así que no se aplica la ventana de 2 meses.
+            if (!filtro.CajaId.HasValue)
+                return Consultar(context, query, filtro, aplicarVentana: true);
+
+            var resultado = Consultar(context, query.Where(m => m.CajaId == filtro.CajaId.Value), filtro, aplicarVentana: false);
+
+            // Saldo de la caja después de cada movimiento: se completa solo en las filas de efectivo
+            // (las que afectan la caja); en las demás queda vacío.
+            AplicarSaldoCaja(context, resultado, filtro.CajaId.Value);
+
+            return resultado;
         }
 
         // =====================================================================

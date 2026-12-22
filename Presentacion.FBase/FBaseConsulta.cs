@@ -42,6 +42,8 @@ namespace Presentacion.FBase
         protected virtual string TextoLblCbx2 => "Filtro 2";
 
         protected virtual string TextoLblCbx3 => "Filtro 3";
+
+        protected virtual string TextoLblCbx4 => "Filtro 4";
         protected virtual string TextoTitular => "Aqui se describe que se esta mostrando";
         
         // Ordenamiento de la consulta completa
@@ -120,6 +122,7 @@ namespace Presentacion.FBase
                 AsignarCombo(cbx1, inicial.Filtro1);
                 AsignarCombo(cbx2, inicial.Filtro2);
                 AsignarCombo(cbx3, inicial.Filtro3);
+                AsignarCombo(cbx4, inicial.Filtro4);
 
                 if (inicial.Bool1.HasValue && chkBool1 != null && chkBool1.Enabled)
                     chkBool1.Checked = inicial.Bool1.Value;
@@ -189,6 +192,7 @@ namespace Presentacion.FBase
             EstilarLabelFiltro(lblcbx1);
             EstilarLabelFiltro(lblcbx2);
             EstilarLabelFiltro(lblcbx3);
+            EstilarLabelFiltro(lblcbx4);
             EstilarLabelFiltro(lblTotalRegistros);
             EstilarLabelFiltro(lblPagina);
 
@@ -405,6 +409,20 @@ namespace Presentacion.FBase
             if (tableLayoutPanel12 != null)
                 tableLayoutPanel12.Visible = cbx3 != null && cbx3.Enabled;
 
+            // El 4º combo es opcional: si no se activa, el panel queda oculto y los otros tres reparten el ancho.
+            bool usaCbx4 = cbx4 != null && cbx4.Enabled;
+            if (tlpCbx4 != null)
+                tlpCbx4.Visible = usaCbx4;
+
+            if (tableLayoutPanel6 != null && tableLayoutPanel6.ColumnStyles.Count >= 4)
+            {
+                var ancho = usaCbx4 ? 25F : 33.33333F;
+                for (int i = 0; i < 3; i++)
+                    tableLayoutPanel6.ColumnStyles[i].Width = ancho;
+
+                tableLayoutPanel6.ColumnStyles[3].Width = usaCbx4 ? 25F : 0F;
+            }
+
             bool usaFechas = chkUsarFecha != null && chkUsarFecha.Enabled;
             if (tableLayoutPanel17 != null)
                 tableLayoutPanel17.Visible = usaFechas;
@@ -461,6 +479,7 @@ namespace Presentacion.FBase
             ConfigurarComboBase(cbx1);
             ConfigurarComboBase(cbx2);
             ConfigurarComboBase(cbx3);
+            ConfigurarComboBase(cbx4);
 
             ConfigurarCheckBase(chkBool1);
             ConfigurarCheckBase(chkBool2);
@@ -528,6 +547,12 @@ namespace Presentacion.FBase
             {
                 cbx3.SelectedIndexChanged -= cbxFiltroOpcional_SelectedIndexChanged;
                 cbx3.SelectedIndexChanged += cbxFiltroOpcional_SelectedIndexChanged;
+            }
+
+            if (cbx4 != null)
+            {
+                cbx4.SelectedIndexChanged -= cbxFiltroOpcional_SelectedIndexChanged;
+                cbx4.SelectedIndexChanged += cbxFiltroOpcional_SelectedIndexChanged;
             }
         }
 
@@ -600,6 +625,7 @@ namespace Presentacion.FBase
             ActualizarLabel(lblcbx1, TextoLblCbx1);
             ActualizarLabel(lblcbx2, TextoLblCbx2);
             ActualizarLabel(lblcbx3, TextoLblCbx3);
+            ActualizarLabel(lblcbx4, TextoLblCbx4);
             ActualizarLabel(lblContenidoTexto, TextoTitular);
 
             if (lblBuscar != null)
@@ -651,6 +677,7 @@ namespace Presentacion.FBase
                 Filtro1 = ObtenerFiltroCombo(cbx1),
                 Filtro2 = ObtenerFiltroCombo(cbx2),
                 Filtro3 = ObtenerFiltroCombo(cbx3),
+                Filtro4 = ObtenerFiltroCombo(cbx4),
 
                 Bool1 = ObtenerFiltroBool(chkBool1),
                 Bool2 = ObtenerFiltroBool(chkBool2),
@@ -1284,6 +1311,7 @@ namespace Presentacion.FBase
             LimpiarCombo(cbx1);
             LimpiarCombo(cbx2);
             LimpiarCombo(cbx3);
+            LimpiarCombo(cbx4);
         }
 
         private void LimpiarCombo(ComboBox combo)

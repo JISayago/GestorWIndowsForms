@@ -316,7 +316,7 @@ namespace Presentacion.Core.Administracion
             if (_menuMovimientos == null)
             {
                 var menu = new ContextMenuStrip();
-                menu.Items.Add("Movimientos", null, (s, a) => new FMovimientoGeneralConsulta().Show());
+                menu.Items.Add("Libro contable", null, (s, a) => new FMovimientoLibroContable().Show());
                 menu.Items.Add(new ToolStripSeparator());
                 menu.Items.Add("Movimientos de efectivo", null, (s, a) => new FMovimientoLibroCaja().Show());
                 menu.Items.Add("Cuentas corrientes", null, (s, a) => new FMovimientoCuentaCorrienteConsulta().Show());

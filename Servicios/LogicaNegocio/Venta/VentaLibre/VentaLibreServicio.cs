@@ -155,9 +155,9 @@ namespace Servicios.LogicaNegocio.Venta.VentaLibre
                     Mensaje = "Venta anulada y contraventa generada correctamente."
                 };
             }
-            catch (CajaSinEfectivoException ex)
+            catch (Exception ex) when (ex is CajaSinEfectivoException || ex is CajaCerradaException)
             {
-                // La caja no tiene efectivo para devolver: no es un error del sistema, es un aviso para el usuario.
+                // Sin caja abierta o sin efectivo para devolver: no es un error del sistema, es un aviso para el usuario.
                 transaction.Rollback();
 
                 return new EstadoOperacion
@@ -233,11 +233,11 @@ namespace Servicios.LogicaNegocio.Venta.VentaLibre
 
                 bool esCancelacion = dto.Estado == (int)EstadoVenta.CancelacionVenta;
 
-                // Una cancelación sin dinero que devolver (ej. todo en cuenta corriente) no necesita caja abierta.
-                if (!cajaId.HasValue && !(esCancelacion && montos.MontoCaja == 0))
-                    throw new Exception(esCancelacion
-                        ? "No hay una caja abierta. Abrí una caja para devolver el dinero de la cancelación."
-                        : "No hay una caja abierta.");
+                // Sin caja abierta no se registra nada (tampoco cancelaciones 100% cuenta corriente).
+                if (!cajaId.HasValue)
+                    throw new CajaCerradaException(esCancelacion
+                        ? "No hay una caja abierta. Abrí una caja para registrar la cancelación."
+                        : "No hay una caja abierta. No se puede registrar la venta libre.");
 
                 // 🔢 Número comprobante
                 var fecha = DateTime.Today;
@@ -318,7 +318,7 @@ namespace Servicios.LogicaNegocio.Venta.VentaLibre
                     );
                 }
 
-                RegistrarMovimientoCuentaCorriente(venta, dto, cajaId ?? 0, context);
+                RegistrarMovimientoCuentaCorriente(venta, dto, cajaId.Value, context);
 
                 // 💳 Pagos (SIEMPRE POSITIVOS)
                 if (dto.TiposDePagoSeleccionado != null && dto.TiposDePagoSeleccionado.Any())

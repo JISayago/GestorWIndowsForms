@@ -78,6 +78,11 @@
             tableLayoutPanel12 = new TableLayoutPanel();
             lblcbx3 = new Label();
             cbx3 = new ComboBox();
+            tlpCbx4 = new TableLayoutPanel();
+            lblcbx4 = new Label();
+            cbx4 = new ComboBox();
+            lblDesde = new Label();
+            lblHasta = new Label();
             tableLayoutPanel10 = new TableLayoutPanel();
             tableLayoutPanel9 = new TableLayoutPanel();
             tableLayoutPanel11 = new TableLayoutPanel();
@@ -104,6 +109,7 @@
             tableLayoutPanel2.SuspendLayout();
             tableLayoutPanel7.SuspendLayout();
             tableLayoutPanel12.SuspendLayout();
+            tlpCbx4.SuspendLayout();
             tableLayoutPanel10.SuspendLayout();
             tableLayoutPanel9.SuspendLayout();
             tableLayoutPanel11.SuspendLayout();
@@ -453,13 +459,42 @@
             tableLayoutPanel3.Controls.Add(tableLayoutPanel8, 0, 0);
             tableLayoutPanel3.Controls.Add(dtpDesde, 0, 1);
             tableLayoutPanel3.Controls.Add(dtpHasta, 1, 1);
+            tableLayoutPanel3.Controls.Add(lblDesde, 0, 2);
+            tableLayoutPanel3.Controls.Add(lblHasta, 1, 2);
             tableLayoutPanel3.Location = new Point(11, 7);
             tableLayoutPanel3.Name = "tableLayoutPanel3";
-            tableLayoutPanel3.RowCount = 2;
+            tableLayoutPanel3.RowCount = 3;
+            tableLayoutPanel3.RowStyles.Add(new RowStyle(SizeType.Absolute, 30F));
             tableLayoutPanel3.RowStyles.Add(new RowStyle(SizeType.Absolute, 34F));
-            tableLayoutPanel3.RowStyles.Add(new RowStyle(SizeType.Absolute, 40F));
-            tableLayoutPanel3.Size = new Size(567, 78);
+            tableLayoutPanel3.RowStyles.Add(new RowStyle(SizeType.Absolute, 18F));
+            tableLayoutPanel3.Size = new Size(567, 82);
             tableLayoutPanel3.TabIndex = 7;
+            //
+            // lblDesde
+            //
+            lblDesde.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+            lblDesde.AutoSize = true;
+            lblDesde.Font = new Font("Segoe UI", 8F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            lblDesde.ForeColor = SystemColors.GrayText;
+            lblDesde.Location = new Point(3, 64);
+            lblDesde.Margin = new Padding(3, 0, 3, 0);
+            lblDesde.Name = "lblDesde";
+            lblDesde.Size = new Size(24, 13);
+            lblDesde.TabIndex = 10;
+            lblDesde.Text = "De:";
+            //
+            // lblHasta
+            //
+            lblHasta.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+            lblHasta.AutoSize = true;
+            lblHasta.Font = new Font("Segoe UI", 8F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            lblHasta.ForeColor = SystemColors.GrayText;
+            lblHasta.Location = new Point(291, 64);
+            lblHasta.Margin = new Padding(8, 0, 3, 0);
+            lblHasta.Name = "lblHasta";
+            lblHasta.Size = new Size(37, 13);
+            lblHasta.TabIndex = 11;
+            lblHasta.Text = "Hasta:";
             // 
             // tableLayoutPanel8
             // 
@@ -539,13 +574,16 @@
             // tableLayoutPanel6
             // 
             tableLayoutPanel6.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            tableLayoutPanel6.ColumnCount = 3;
+            tableLayoutPanel6.ColumnCount = 4;
+            // Los anchos reales se ajustan en AjustarVisibilidadFiltros según cuántos combos active cada consulta.
             tableLayoutPanel6.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33333F));
             tableLayoutPanel6.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33333F));
             tableLayoutPanel6.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33333F));
+            tableLayoutPanel6.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 0F));
             tableLayoutPanel6.Controls.Add(tableLayoutPanel2, 0, 0);
             tableLayoutPanel6.Controls.Add(tableLayoutPanel7, 1, 0);
             tableLayoutPanel6.Controls.Add(tableLayoutPanel12, 2, 0);
+            tableLayoutPanel6.Controls.Add(tlpCbx4, 3, 0);
             tableLayoutPanel6.Location = new Point(3, 3);
             tableLayoutPanel6.Name = "tableLayoutPanel6";
             tableLayoutPanel6.Padding = new Padding(4, 6, 4, 6);
@@ -678,7 +716,49 @@
             cbx3.Name = "cbx3";
             cbx3.Size = new Size(255, 25);
             cbx3.TabIndex = 5;
-            // 
+            //
+            // tlpCbx4
+            //
+            tlpCbx4.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            tlpCbx4.ColumnCount = 1;
+            tlpCbx4.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            tlpCbx4.Controls.Add(lblcbx4, 0, 0);
+            tlpCbx4.Controls.Add(cbx4, 0, 1);
+            tlpCbx4.Location = new Point(813, 10);
+            tlpCbx4.Margin = new Padding(8, 4, 4, 4);
+            tlpCbx4.Name = "tlpCbx4";
+            tlpCbx4.RowCount = 2;
+            tlpCbx4.RowStyles.Add(new RowStyle(SizeType.Absolute, 22F));
+            tlpCbx4.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            tlpCbx4.Size = new Size(10, 72);
+            tlpCbx4.TabIndex = 9;
+            tlpCbx4.Visible = false;
+            //
+            // lblcbx4
+            //
+            lblcbx4.Anchor = AnchorStyles.Left;
+            lblcbx4.AutoSize = true;
+            lblcbx4.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            lblcbx4.Location = new Point(0, 4);
+            lblcbx4.Margin = new Padding(0, 2, 0, 0);
+            lblcbx4.Name = "lblcbx4";
+            lblcbx4.Size = new Size(33, 15);
+            lblcbx4.TabIndex = 9;
+            lblcbx4.Text = "cbx4";
+            //
+            // cbx4
+            //
+            cbx4.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            cbx4.DropDownStyle = ComboBoxStyle.DropDownList;
+            cbx4.Enabled = false;
+            cbx4.Font = new Font("Segoe UI", 9.75F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            cbx4.FormattingEnabled = true;
+            cbx4.Location = new Point(0, 26);
+            cbx4.Margin = new Padding(0, 4, 0, 4);
+            cbx4.Name = "cbx4";
+            cbx4.Size = new Size(10, 25);
+            cbx4.TabIndex = 6;
+            //
             // tableLayoutPanel10
             // 
             tableLayoutPanel10.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
@@ -868,6 +948,9 @@
             tableLayoutPanel7.PerformLayout();
             tableLayoutPanel12.ResumeLayout(false);
             tableLayoutPanel12.PerformLayout();
+            tlpCbx4.ResumeLayout(false);
+            tlpCbx4.PerformLayout();
+            tableLayoutPanel3.PerformLayout();
             tableLayoutPanel10.ResumeLayout(false);
             tableLayoutPanel9.ResumeLayout(false);
             tableLayoutPanel9.PerformLayout();
@@ -915,6 +998,11 @@
         protected Label lblcbx3;
         protected ComboBox comboBox1;
         protected ComboBox cbx3;
+        private TableLayoutPanel tlpCbx4;
+        protected Label lblcbx4;
+        protected ComboBox cbx4;
+        private Label lblDesde;
+        private Label lblHasta;
         protected ComboBox cbx2;
         private TableLayoutPanel tableLayoutPanel14;
         protected Button btnLimpiar;

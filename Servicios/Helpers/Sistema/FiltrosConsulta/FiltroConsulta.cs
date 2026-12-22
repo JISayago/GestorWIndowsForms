@@ -17,6 +17,7 @@ namespace Servicios.Helpers.Sistema.FiltrosConsulta
         public object Filtro1 { get; set; }
         public object Filtro2 { get; set; }
         public object Filtro3 { get; set; }
+        public object Filtro4 { get; set; }
 
         // Checks
         public bool Bool1 { get; set; }
